@@ -110,15 +110,16 @@ public class FineServiceImpl implements FineService {
     }
 
     @Override
-    public void createFine(BookLoan bookLoan) {
+    public void createFine(BookLoan bookLoan, FineType type, BigDecimal amount, FineStatus status,
+                           String reason, String notes) {
         Fine fine = Fine.builder()
                 .bookLoan(bookLoan)
                 .user(bookLoan.getUser())
-                .fineType(FineType.OVERDUE)
-                .amount(BigDecimal.valueOf(overdueBaseAmount + 3))
-                .status(FineStatus.PENDING)
-                .fineReason("Retraso en devolución")
-                .notes("Multa por 1 día de retraso")
+                .fineType(type)
+                .amount(amount)
+                .status(status)
+                .fineReason(reason)
+                .notes(notes)
                 .build();
         bookLoan.addFine(fine);
 

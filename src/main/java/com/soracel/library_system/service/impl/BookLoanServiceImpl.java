@@ -46,6 +46,8 @@ public class BookLoanServiceImpl implements BookLoanService {
     private final BookRepository  bookRepository;
     private final UserService userService;
     private final FineService fineService;
+    @Value("${overdueBaseAmount}")
+    private long overdueBaseAmount;
 
     @Override
     public BookLoanDTO checkoutBook(CheckoutRequest request) {
@@ -151,34 +153,29 @@ public class BookLoanServiceImpl implements BookLoanService {
         loan.setIsOverdue(false);
         loan.setOverdueDays(0L);
 
-        Fine fine = null;
         //if status equals LOST, check for book price and apply it to new fine
-        if (status.equals(BookLoanStatus.LOST)) {
+        if (status == BookLoanStatus.LOST) {
             BigDecimal bookPrice = loan.getBook().getPrice();
-            fine = Fine.builder()
-                    .bookLoan(loan)
-                    .user(loan.getUser())
-                    .fineType(FineType.LOSS)
-                    .amount(bookPrice)
-                    .status(FineStatus.PENDING)
-                    .fineReason("Multa por pérdida de libro")
-                    .notes(request.getNotes())
-                    .build();
+            fineService.createFine(
+                    loan,
+                    FineType.LOSS,
+                    bookPrice,
+                    FineStatus.PENDING,
+                    "Multa por pérdida de libro",
+                    request.getNotes());
 
-        } else if (status.equals(BookLoanStatus.DAMAGED)){
+        } else if (status == BookLoanStatus.DAMAGED){
             //if status equals DAMAGED, apply charges based on business rules
             if (request.getFineAmount() == null){
                 throw new IllegalArgumentException("El valor de la multa es obligatorio.");
             }
-            fine = Fine.builder()
-                    .bookLoan(loan)
-                    .user(loan.getUser())
-                    .fineType(FineType.DAMAGE)
-                    .amount(request.getFineAmount())
-                    .status(FineStatus.PENDING)
-                    .fineReason("Multa por daño de libro")
-                    .notes(request.getNotes())
-                    .build();
+            fineService.createFine(
+                    loan,
+                    FineType.DAMAGE,
+                    request.getFineAmount(),
+                    FineStatus.PENDING,
+                    "Multa por daño del libro",
+                    request.getNotes());
         }
         Book book = loan.getBook();
         if (status != BookLoanStatus.LOST){
@@ -191,9 +188,6 @@ public class BookLoanServiceImpl implements BookLoanService {
             bookRepository.save(book);
         }
 
-        if(!status.equals(BookLoanStatus.RETURNED)){
-            loan.addFine(fine);
-        }
         BookLoan savedLoan = bookLoanRepository.save(loan);
         return BookLoanMapper.toDTO(savedLoan);
     }
@@ -298,13 +292,15 @@ public class BookLoanServiceImpl implements BookLoanService {
                     bookLoan.setIsOverdue(true);
                     bookLoan.setOverdueDays(1L);
 
-                    fineService.createFine(bookLoan);
-                    //Book Loan is already OVERDUE. increase fine amount for every day that passes
+                    fineService.createFine(bookLoan,
+                            FineType.OVERDUE,
+                            BigDecimal.valueOf(overdueBaseAmount + 3),
+                            FineStatus.PENDING,
+                            "Retraso en devolución",
+                            "Multa por 1 día de retraso");
                 } else {
                     fineService.updateOverdueFine(bookLoan);
                 }
-
-                bookLoanRepository.save(bookLoan);
 
                 lastId = bookLoan.getId();
             }

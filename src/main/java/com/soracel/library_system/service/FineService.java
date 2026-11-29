@@ -9,6 +9,7 @@ import com.soracel.library_system.payload.request.WaiveFineRequest;
 import com.soracel.library_system.payload.response.PageResponse;
 import com.soracel.library_system.payments.CheckoutSession;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 public interface FineService {
@@ -23,7 +24,8 @@ public interface FineService {
 
     List<Fine> findByUserId(Long id);
 
-    void createFine(BookLoan bookLoan);
+    void createFine(BookLoan bookLoan, FineType type, BigDecimal amount, FineStatus status,
+                    String reason, String notes);
 
     void updateOverdueFine(BookLoan bookLoan);
 
