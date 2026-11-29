@@ -184,13 +184,13 @@ public class AdminController {
         return ResponseEntity.status(HttpStatus.CREATED).body(bookLoanDTO);
     }
 
-    @PutMapping("/loans/overdue-loans")
-    public ResponseEntity<Map<String, Integer>> updateOverdueBookLoans(){
-        int updateCount = bookLoanService.updateOverdueBookLoan();
-        return ResponseEntity.status(HttpStatus.OK).body(Map.of(
-                "updateCount", updateCount
-        ));
-    }
+//    @PutMapping("/loans/overdue-loans")
+//    public ResponseEntity<Map<String, Integer>> updateOverdueBookLoans(){
+//        int updateCount = bookLoanService.updateOverdueBookLoan();
+//        return ResponseEntity.status(HttpStatus.OK).body(Map.of(
+//                "updateCount", updateCount
+//        ));
+//    }
 
     @PutMapping("/fines")
     public ResponseEntity<FineDTO> waiveFine(@Valid @RequestBody WaiveFineRequest request) {

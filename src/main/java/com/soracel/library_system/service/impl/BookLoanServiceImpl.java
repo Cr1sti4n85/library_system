@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -45,8 +46,6 @@ public class BookLoanServiceImpl implements BookLoanService {
     private final BookRepository  bookRepository;
     private final UserService userService;
     private final FineService fineService;
-    @Value("${overdueBaseAmount}")
-    private long overdueBaseAmount;
 
     @Override
     public BookLoanDTO checkoutBook(CheckoutRequest request) {
@@ -277,45 +276,27 @@ public class BookLoanServiceImpl implements BookLoanService {
         return PaginationUtil.convertToPageResponse(bookLoanPage, BookLoanMapper::toDTO);
     }
 
+    @Transactional
+    @Scheduled(cron = "* * 8 * * *")
     @Override
-    public Integer updateOverdueBookLoan() {
+    public void updateOverdueBookLoan() {
         Pageable pageable = PageRequest.of(0, 1000);
         Page<BookLoan> overdueBookLoanPage = bookLoanRepository.findOverdueBookLoans(LocalDate.now(), pageable);
-        int updateCount = 0;
 
         for (BookLoan bookLoan : overdueBookLoanPage.getContent()) {
-            if (bookLoan.getStatus().equals(BookLoanStatus.CHECKED_OUT)) {
+            if (bookLoan.getStatus() == BookLoanStatus.CHECKED_OUT) {
                 bookLoan.setStatus(BookLoanStatus.OVERDUE);
                 bookLoan.setIsOverdue(true);
                 bookLoan.setOverdueDays(1L);
-                //create new fine
-                Fine fine = Fine.builder()
-                        .bookLoan(bookLoan)
-                        .user(bookLoan.getUser())
-                        .fineType(FineType.OVERDUE)
-                        .amount(BigDecimal.valueOf(overdueBaseAmount + 3))
-                        .status(FineStatus.PENDING)
-                        .fineReason("Retraso en devolución")
-                        .notes("Multa por 1 día de retraso")
-                        .build();
-                bookLoan.addFine(fine);
+
+                fineService.createFine(bookLoan);
                //Book Loan is already OVERDUE. increase fine amount for every day that passes
             } else {
-                List<Fine> fines = bookLoan.getFines();
-                for (Fine fine : fines) {
-                    if (fine.getFineType().equals(FineType.OVERDUE) && fine.getStatus().equals(FineStatus.PENDING)) {
-                        long overdueDays= bookLoan.calculateOverdueDays(bookLoan.getDueDate(), LocalDate.now());
-                        fine.setAmount(BigDecimal.valueOf(overdueBaseAmount + (overdueDays * 3)));
-                        fine.setNotes("Multa por %d días de retraso".formatted(overdueDays));
-                        bookLoan.setOverdueDays(overdueDays);
-                    }
-                }
+                fineService.updateOverdueFine(bookLoan);
             }
 
             bookLoanRepository.save(bookLoan);
-            updateCount++;
         }
-        return updateCount;
     }
 
     @Override

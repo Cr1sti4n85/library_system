@@ -6,6 +6,7 @@ import com.soracel.library_system.domain.FineType;
 import com.soracel.library_system.exception.FineException;
 import com.soracel.library_system.exception.NotFoundException;
 import com.soracel.library_system.mapper.FineMapper;
+import com.soracel.library_system.model.BookLoan;
 import com.soracel.library_system.model.Fine;
 import com.soracel.library_system.model.User;
 import com.soracel.library_system.payload.dto.FineDTO;
@@ -17,10 +18,13 @@ import com.soracel.library_system.repository.FineRepository;
 import com.soracel.library_system.service.FineService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
+import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.List;
 
 @Service
@@ -30,6 +34,9 @@ public class FineServiceImpl implements FineService {
     private final FineRepository  fineRepository;
     private final PaymentGateway paymentGateway;
     private final UserService  userService;
+
+    @Value("${overdueBaseAmount}")
+    private long overdueBaseAmount;
 
     @Override
     public CheckoutSession payFine(Long fineId) {
@@ -101,4 +108,35 @@ public class FineServiceImpl implements FineService {
     public List<Fine> findByUserId(Long id) {
         return fineRepository.findByUserId(id);
     }
+
+    @Override
+    public void createFine(BookLoan bookLoan) {
+        Fine fine = Fine.builder()
+                .bookLoan(bookLoan)
+                .user(bookLoan.getUser())
+                .fineType(FineType.OVERDUE)
+                .amount(BigDecimal.valueOf(overdueBaseAmount + 3))
+                .status(FineStatus.PENDING)
+                .fineReason("Retraso en devolución")
+                .notes("Multa por 1 día de retraso")
+                .build();
+        bookLoan.addFine(fine);
+
+    }
+
+    @Override
+    public void updateOverdueFine(BookLoan loan) {
+        List<Fine> fines = loan.getFines();
+
+        for (Fine fine : fines) {
+
+            if (fine.getFineType() == FineType.OVERDUE && fine.getStatus() == FineStatus.PENDING) {
+                long overdueDays = loan.calculateOverdueDays(loan.getDueDate(), LocalDate.now());
+                fine.setAmount(BigDecimal.valueOf(overdueBaseAmount + (overdueDays * 3)));
+                fine.setNotes("Multa por %d días de retraso".formatted(overdueDays));
+                loan.setOverdueDays(overdueDays);
+            }
+        }
+    }
+
 }

@@ -26,7 +26,7 @@ public interface BookLoanService {
     );
     PageResponse<BookLoanDTO> getBookLoans(BookLoanSearchRequest request);
 
-    Integer updateOverdueBookLoan();
+    void updateOverdueBookLoan();
 
     boolean checkLoanExistsForUser(Long userId, Long bookId);
 
