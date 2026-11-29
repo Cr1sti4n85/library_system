@@ -277,26 +277,42 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Transactional
-    @Scheduled(cron = "* * 8 * * *")
+    @Scheduled(cron = "0 * * * * *")
     @Override
     public void updateOverdueBookLoan() {
-        Pageable pageable = PageRequest.of(0, 1000);
-        Page<BookLoan> overdueBookLoanPage = bookLoanRepository.findOverdueBookLoans(LocalDate.now(), pageable);
+//        Pageable pageable = PageRequest.of(0, 1000);
+        Long lastId = 0L;
+        int batchSize = 500;
+        List<BookLoan> loans;
+        do {
+            Pageable pageable = PageRequest.of(0, batchSize);
 
-        for (BookLoan bookLoan : overdueBookLoanPage.getContent()) {
-            if (bookLoan.getStatus() == BookLoanStatus.CHECKED_OUT) {
-                bookLoan.setStatus(BookLoanStatus.OVERDUE);
-                bookLoan.setIsOverdue(true);
-                bookLoan.setOverdueDays(1L);
+            loans = bookLoanRepository.findOverdueBatch(lastId, LocalDate.now(),
+                    List.of(BookLoanStatus.CHECKED_OUT, BookLoanStatus.OVERDUE),
+                    pageable
+            );
 
-                fineService.createFine(bookLoan);
-               //Book Loan is already OVERDUE. increase fine amount for every day that passes
-            } else {
-                fineService.updateOverdueFine(bookLoan);
+            for (BookLoan bookLoan : loans) {
+                if (bookLoan.getStatus() == BookLoanStatus.CHECKED_OUT) {
+                    bookLoan.setStatus(BookLoanStatus.OVERDUE);
+                    bookLoan.setIsOverdue(true);
+                    bookLoan.setOverdueDays(1L);
+
+                    fineService.createFine(bookLoan);
+                    //Book Loan is already OVERDUE. increase fine amount for every day that passes
+                } else {
+                    fineService.updateOverdueFine(bookLoan);
+                }
+
+                bookLoanRepository.save(bookLoan);
+
+                lastId = bookLoan.getId();
             }
 
-            bookLoanRepository.save(bookLoan);
-        }
+            bookLoanRepository.flush();
+
+        } while (loans.size() == batchSize);
+
     }
 
     @Override
