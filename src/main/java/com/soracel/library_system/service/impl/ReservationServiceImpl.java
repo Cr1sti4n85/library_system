@@ -159,27 +159,15 @@ public class ReservationServiceImpl implements ReservationService {
 
     @Override
     public void makeReservationAvailable(Book book) {
-        int counter= 0;
-        List<Reservation> reservationList = book.getReservations()
-                                            .stream()
-                                            .filter(r -> r.getStatus() == ReservationStatus.PENDING)
-                                            .toList();
-        if (reservationList.size() > book.getAvailableCopies()){
-            for(Reservation reservation : reservationList){
-                updateAvailability(reservation);
-                reorganizeReservationQueue(book.getId());
-                counter++;
-                if (counter == book.getAvailableCopies()) break;
-            }
-
-        } else {
-            for(Reservation reservation : reservationList){
-                updateAvailability(reservation);
-                reorganizeReservationQueue(book.getId());
-            }
-
-            //TODO enviar notificacion el cliente por email y el link para realizar el préstamo
+        Reservation firstReservationInQueue = reservationRepository
+                .findByBookIdAndStatusOrderByQueuePositionAsc(book.getId(), ReservationStatus.PENDING)
+                .stream().findFirst().orElse(null);
+        if (firstReservationInQueue != null){
+            updateAvailability(firstReservationInQueue);
+            reorganizeReservationQueue(book.getId());
         }
+//         TODO enviar notificacion el cliente por email y el link para realizar el préstamo
+
 
     }
 
@@ -196,6 +184,14 @@ public class ReservationServiceImpl implements ReservationService {
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationException("No existe reserva con ese id"));
+
+        if (reservation.getStatus() ==  ReservationStatus.FULFILLED){
+            throw new ReservationException("Ya realizaste el proceso con esta reservación");
+        }
+
+        if (reservation.getStatus() == ReservationStatus.PENDING) {
+            throw new ReservationException("Tu reservación aún está en estado pendiente");
+        }
 
         if (reservation.hasExpired()) {
             reservation.setStatus(ReservationStatus.EXPIRED);
