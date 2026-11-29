@@ -23,6 +23,7 @@ import com.soracel.library_system.repository.BookRepository;
 import com.soracel.library_system.repository.projection.BookLoanStatusCount;
 import com.soracel.library_system.service.BookLoanService;
 import com.soracel.library_system.service.FineService;
+import com.soracel.library_system.service.ReservationService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -46,6 +47,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     private final BookRepository  bookRepository;
     private final UserService userService;
     private final FineService fineService;
+    private final ReservationService reservationService;
     @Value("${overdueBaseAmount}")
     private long overdueBaseAmount;
 
@@ -182,6 +184,7 @@ public class BookLoanServiceImpl implements BookLoanService {
             loan.setReturnDate(LocalDate.now());
             loan.setLoanType(BookLoanType.RETURN);
             book.setAvailableCopies(book.getAvailableCopies() + 1);
+            reservationService.makeReservationAvailable(book);
             bookRepository.save(book);
         } else {
             book.setTotalCopies(book.getTotalCopies() - 1);

@@ -1,23 +1,18 @@
 package com.soracel.library_system.service.impl;
 
 import com.soracel.library_system.common.pagination.PaginationUtil;
+import com.soracel.library_system.domain.BookLoanStatus;
 import com.soracel.library_system.domain.ReservationStatus;
 import com.soracel.library_system.domain.UserRole;
 import com.soracel.library_system.exception.*;
 import com.soracel.library_system.mapper.ReservationMapper;
-import com.soracel.library_system.model.Book;
-import com.soracel.library_system.model.Reservation;
-import com.soracel.library_system.model.Subscription;
-import com.soracel.library_system.model.User;
+import com.soracel.library_system.model.*;
 import com.soracel.library_system.payload.dto.ReservationDTO;
-import com.soracel.library_system.payload.request.CheckoutRequest;
 import com.soracel.library_system.payload.request.ReservationRequest;
 import com.soracel.library_system.payload.response.PageResponse;
 import com.soracel.library_system.repository.BookRepository;
 import com.soracel.library_system.repository.ReservationRepository;
-import com.soracel.library_system.service.BookLoanService;
 import com.soracel.library_system.service.ReservationService;
-import com.soracel.library_system.service.SubscriptionService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -27,16 +22,15 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class ReservationServiceImpl implements ReservationService {
 
     private final ReservationRepository reservationRepository;
-    private final BookLoanService bookLoanService;
     private final UserService  userService;
     private final BookRepository bookRepository;
-    private final SubscriptionService  subscriptionService;
 
     @Override
     public ReservationDTO createReservation(ReservationRequest request) {
@@ -49,6 +43,17 @@ public class ReservationServiceImpl implements ReservationService {
 
         User user = userService.getUserById(userId);
 
+        //check if user already has the book
+        Optional<BookLoan> bookLoan = user.getBookLoans().stream()
+                .filter(bl -> bl.getBook().getId().equals(request.getBookId())
+                                            && (bl.getStatus() == BookLoanStatus.CHECKED_OUT
+                                            || bl.getStatus() == BookLoanStatus.OVERDUE))
+                .findFirst();
+
+        if (bookLoan.isPresent()) {
+            throw new LoanException("El usuario ya tiene préstamo activo asociado al libro.");
+        }
+
         //check if user has active subscription
         Subscription activeSub = user.getSubscriptions()
                                 .stream()
@@ -56,12 +61,6 @@ public class ReservationServiceImpl implements ReservationService {
                                 .findFirst()
                                 .orElseThrow(() -> new SubscriptionException("No tiene suscripciones activas."));
 
-        //check if book was already borrowed
-        boolean alreadyHasLoan = bookLoanService.checkLoanExistsForUser(userId, request.getBookId());
-
-        if (alreadyHasLoan) {
-            throw new LoanException("El usuario ya tiene préstamo activo asociado al libro.");
-        }
 
         //check book exists
         Book existingBook = bookRepository.findById(request.getBookId())
@@ -152,33 +151,27 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public void makeReservationAvailable() {
-        List<Book> books = bookRepository.hasAvailableBookCopies();
-        if (!books.isEmpty()){
-            int counter= 0;
-            for(Book book : books){
-                List<Reservation> reservationList = book.getReservations()
-                        .stream()
-                        .filter(r -> r.getStatus() == ReservationStatus.PENDING)
-                        .toList();
-                if (reservationList.size() > book.getAvailableCopies()){
-                    for(Reservation reservation : reservationList){
-                        updateAvailability(reservation);
-                        reorganizeReservationQueue(book.getId());
-                        counter++;
-                        if (counter == book.getAvailableCopies()) break;
-                    }
-
-                } else {
-                    for(Reservation reservation : reservationList){
-                        updateAvailability(reservation);
-                        reorganizeReservationQueue(book.getId());
-                    }
-
-                }
+    public void makeReservationAvailable(Book book) {
+        int counter= 0;
+        List<Reservation> reservationList = book.getReservations()
+                                            .stream()
+                                            .filter(r -> r.getStatus() == ReservationStatus.PENDING)
+                                            .toList();
+        if (reservationList.size() > book.getAvailableCopies()){
+            for(Reservation reservation : reservationList){
+                updateAvailability(reservation);
+                reorganizeReservationQueue(book.getId());
+                counter++;
+                if (counter == book.getAvailableCopies()) break;
             }
-            //TODO enviar notificacion el cliente por email y el link para realizar el préstamo
 
+        } else {
+            for(Reservation reservation : reservationList){
+                updateAvailability(reservation);
+                reorganizeReservationQueue(book.getId());
+            }
+
+            //TODO enviar notificacion el cliente por email y el link para realizar el préstamo
         }
 
     }
@@ -197,8 +190,10 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationException("No existe reserva con ese id"));
 
+        if (reservation.hasExpired()) throw new ReservationException("El tiempo de reservación ha expirado");
+
         if (reservation.getBook().getAvailableCopies() == 0){
-            throw new ReservationException("El reservamiento no está disponible para retiro actualmente");
+            throw new ReservationException("No hay copias disponibles para préstamo");
         }
 
         reservation.setStatus(ReservationStatus.FULFILLED);
@@ -209,12 +204,6 @@ public class ReservationServiceImpl implements ReservationService {
 
         reorganizeReservationQueue(savedReservation.getBook().getId());
 
-        //CREATE CHECKOUT
-        CheckoutRequest checkoutRequest = new CheckoutRequest();
-        checkoutRequest.setBookId(reservation.getBook().getId());
-        checkoutRequest.setNotes("Préstamo exitoso mediante proceso de reserva");
-
-        bookLoanService.checkoutBookForUser(reservation.getUser().getId(), checkoutRequest);
         return ReservationMapper.toDTO(savedReservation);
     }
 
