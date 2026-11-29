@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.Collection;
 import java.util.List;
 
 public interface BookLoanRepository extends JpaRepository<BookLoan, Long> {
@@ -66,4 +67,18 @@ public interface BookLoanRepository extends JpaRepository<BookLoan, Long> {
     Page<BookLoan> findBookByDateRange(@Param("startDate") LocalDate startDate, @Param("endDate") LocalDate endDate, Pageable pageable);
 
     List<BookLoan> findByUserIdAndBookId(Long userId, Long bookId);
+
+    @Query("""
+    SELECT bl FROM BookLoan bl
+    WHERE bl.id > :lastId
+    AND bl.dueDate < :currentDate
+    AND bl.status IN :statuses
+    ORDER BY bl.id ASC
+    """)
+    List<BookLoan> findOverdueBatch(
+            Long lastId,
+            LocalDate currentDate,
+            Collection<BookLoanStatus> statuses,
+            Pageable pageable
+    );
 }

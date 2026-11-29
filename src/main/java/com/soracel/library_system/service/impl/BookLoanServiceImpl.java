@@ -29,6 +29,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -152,34 +153,29 @@ public class BookLoanServiceImpl implements BookLoanService {
         loan.setIsOverdue(false);
         loan.setOverdueDays(0L);
 
-        Fine fine = null;
         //if status equals LOST, check for book price and apply it to new fine
-        if (status.equals(BookLoanStatus.LOST)) {
+        if (status == BookLoanStatus.LOST) {
             BigDecimal bookPrice = loan.getBook().getPrice();
-            fine = Fine.builder()
-                    .bookLoan(loan)
-                    .user(loan.getUser())
-                    .fineType(FineType.LOSS)
-                    .amount(bookPrice)
-                    .status(FineStatus.PENDING)
-                    .fineReason("Multa por pérdida de libro")
-                    .notes(request.getNotes())
-                    .build();
+            fineService.createFine(
+                    loan,
+                    FineType.LOSS,
+                    bookPrice,
+                    FineStatus.PENDING,
+                    "Multa por pérdida de libro",
+                    request.getNotes());
 
-        } else if (status.equals(BookLoanStatus.DAMAGED)){
+        } else if (status == BookLoanStatus.DAMAGED){
             //if status equals DAMAGED, apply charges based on business rules
             if (request.getFineAmount() == null){
                 throw new IllegalArgumentException("El valor de la multa es obligatorio.");
             }
-            fine = Fine.builder()
-                    .bookLoan(loan)
-                    .user(loan.getUser())
-                    .fineType(FineType.DAMAGE)
-                    .amount(request.getFineAmount())
-                    .status(FineStatus.PENDING)
-                    .fineReason("Multa por daño de libro")
-                    .notes(request.getNotes())
-                    .build();
+            fineService.createFine(
+                    loan,
+                    FineType.DAMAGE,
+                    request.getFineAmount(),
+                    FineStatus.PENDING,
+                    "Multa por daño del libro",
+                    request.getNotes());
         }
         Book book = loan.getBook();
         if (status != BookLoanStatus.LOST){
@@ -192,9 +188,6 @@ public class BookLoanServiceImpl implements BookLoanService {
             bookRepository.save(book);
         }
 
-        if(!status.equals(BookLoanStatus.RETURNED)){
-            loan.addFine(fine);
-        }
         BookLoan savedLoan = bookLoanRepository.save(loan);
         return BookLoanMapper.toDTO(savedLoan);
     }
@@ -277,45 +270,45 @@ public class BookLoanServiceImpl implements BookLoanService {
         return PaginationUtil.convertToPageResponse(bookLoanPage, BookLoanMapper::toDTO);
     }
 
+    @Transactional
+    @Scheduled(cron = "0 * * * * *")
     @Override
-    public Integer updateOverdueBookLoan() {
-        Pageable pageable = PageRequest.of(0, 1000);
-        Page<BookLoan> overdueBookLoanPage = bookLoanRepository.findOverdueBookLoans(LocalDate.now(), pageable);
-        int updateCount = 0;
+    public void updateOverdueBookLoan() {
+//        Pageable pageable = PageRequest.of(0, 1000);
+        Long lastId = 0L;
+        int batchSize = 500;
+        List<BookLoan> loans;
+        do {
+            Pageable pageable = PageRequest.of(0, batchSize);
 
-        for (BookLoan bookLoan : overdueBookLoanPage.getContent()) {
-            if (bookLoan.getStatus().equals(BookLoanStatus.CHECKED_OUT)) {
-                bookLoan.setStatus(BookLoanStatus.OVERDUE);
-                bookLoan.setIsOverdue(true);
-                bookLoan.setOverdueDays(1L);
-                //create new fine
-                Fine fine = Fine.builder()
-                        .bookLoan(bookLoan)
-                        .user(bookLoan.getUser())
-                        .fineType(FineType.OVERDUE)
-                        .amount(BigDecimal.valueOf(overdueBaseAmount + 3))
-                        .status(FineStatus.PENDING)
-                        .fineReason("Retraso en devolución")
-                        .notes("Multa por 1 día de retraso")
-                        .build();
-                bookLoan.addFine(fine);
-               //Book Loan is already OVERDUE. increase fine amount for every day that passes
-            } else {
-                List<Fine> fines = bookLoan.getFines();
-                for (Fine fine : fines) {
-                    if (fine.getFineType().equals(FineType.OVERDUE) && fine.getStatus().equals(FineStatus.PENDING)) {
-                        long overdueDays= bookLoan.calculateOverdueDays(bookLoan.getDueDate(), LocalDate.now());
-                        fine.setAmount(BigDecimal.valueOf(overdueBaseAmount + (overdueDays * 3)));
-                        fine.setNotes("Multa por %d días de retraso".formatted(overdueDays));
-                        bookLoan.setOverdueDays(overdueDays);
-                    }
+            loans = bookLoanRepository.findOverdueBatch(lastId, LocalDate.now(),
+                    List.of(BookLoanStatus.CHECKED_OUT, BookLoanStatus.OVERDUE),
+                    pageable
+            );
+
+            for (BookLoan bookLoan : loans) {
+                if (bookLoan.getStatus() == BookLoanStatus.CHECKED_OUT) {
+                    bookLoan.setStatus(BookLoanStatus.OVERDUE);
+                    bookLoan.setIsOverdue(true);
+                    bookLoan.setOverdueDays(1L);
+
+                    fineService.createFine(bookLoan,
+                            FineType.OVERDUE,
+                            BigDecimal.valueOf(overdueBaseAmount + 3),
+                            FineStatus.PENDING,
+                            "Retraso en devolución",
+                            "Multa por 1 día de retraso");
+                } else {
+                    fineService.updateOverdueFine(bookLoan);
                 }
+
+                lastId = bookLoan.getId();
             }
 
-            bookLoanRepository.save(bookLoan);
-            updateCount++;
-        }
-        return updateCount;
+            bookLoanRepository.flush();
+
+        } while (loans.size() == batchSize);
+
     }
 
     @Override
