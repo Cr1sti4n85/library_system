@@ -14,5 +14,7 @@ public class CheckoutRequest {
     @NotNull(message = "EL id del libro es obligatorio")
     private Long bookId;
 
+    private Long reservationId;
+
     private String notes;
 }

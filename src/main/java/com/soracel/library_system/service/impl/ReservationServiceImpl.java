@@ -17,6 +17,7 @@ import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -133,18 +134,24 @@ public class ReservationServiceImpl implements ReservationService {
         return ReservationMapper.toDTO(savedReservation);
     }
 
-    @Override
+    @Transactional
+    @Scheduled(cron = "* * 7 * * *")
     public void expireReservation() {
-
-        List<Reservation> reservations = reservationRepository.findExpiredReservations(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime threeDaysAgo = now.minusDays(3);
+        List<Reservation> reservations = reservationRepository.findExpiredReservations(now, threeDaysAgo);
 
         if (!reservations.isEmpty()){
             for(Reservation reservation : reservations){
 
+                if (reservation.getStatus() == ReservationStatus.FULFILLED && !reservation.isCheckoutCompleted()){
                     reservation.setStatus(ReservationStatus.EXPIRED);
-                    reservation.setQueuePosition(null);
-                    reorganizeReservationQueue(reservation.getBook().getId());
                     reservationRepository.save(reservation);
+                } else if (reservation.getStatus() == ReservationStatus.AVAILABLE) {
+                    reservation.setStatus(ReservationStatus.EXPIRED);
+                    reservationRepository.save(reservation);
+                }
+
             }
 
         }
@@ -190,7 +197,11 @@ public class ReservationServiceImpl implements ReservationService {
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ReservationException("No existe reserva con ese id"));
 
-        if (reservation.hasExpired()) throw new ReservationException("El tiempo de reservación ha expirado");
+        if (reservation.hasExpired()) {
+            reservation.setStatus(ReservationStatus.EXPIRED);
+            reservationRepository.save(reservation);
+            throw new ReservationException("El tiempo de reservación ha expirado");
+        };
 
         if (reservation.getBook().getAvailableCopies() == 0){
             throw new ReservationException("No hay copias disponibles para préstamo");
@@ -231,11 +242,37 @@ public class ReservationServiceImpl implements ReservationService {
         return PaginationUtil.convertToPageResponse(reservationPage, ReservationMapper::toDTO);
     }
 
+
+    @Override
+    public void updateFulfilledReservation(Long reservationId, Long userId, Long bookId) {
+        Reservation reservation = reservationRepository.findByIdAndUserIdAndBookId(reservationId, userId, bookId)
+                .orElseThrow(() -> new ReservationException("No existe esa reservación asociada al usuario"));
+
+        if (reservation.getStatus() != ReservationStatus.FULFILLED) {
+            throw new ReservationException("Tu proceso de reserva aún no está completo o ya expiró");
+        }
+        if (reservation.isCheckoutCompleted())
+            throw new ReservationException("Ya se realizó el préstamo de esta reserva");
+        reservation.setCheckoutCompleted(true);
+        reservationRepository.save(reservation);
+    }
+
+    @Override
+    public void checkFulfilledReservationsForBook(Book book, Long userId){
+        List<Reservation> reservationList = reservationRepository
+                .findFulfilledReservationsForOtherUsers(book.getId(), userId, ReservationStatus.FULFILLED);
+
+        if (reservationList.size() == book.getAvailableCopies()){
+            throw new ReservationException("El libro ya está reservado");
+        }
+
+    }
+
     private void reorganizeReservationQueue(Long bookId) {
         List<Reservation> reservations = reservationRepository
-                                        .findByBookIdAndStatusOrderByQueuePositionAsc(
-                                                        bookId,
-                                                        ReservationStatus.PENDING);
+                .findByBookIdAndStatusOrderByQueuePositionAsc(
+                        bookId,
+                        ReservationStatus.PENDING);
         if (!reservations.isEmpty()){
             for (int i = 0; i < reservations.size(); i++) {
                 Reservation reservation = reservations.get(i);

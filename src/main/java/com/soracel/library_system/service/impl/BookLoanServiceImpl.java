@@ -1,14 +1,8 @@
 package com.soracel.library_system.service.impl;
 
 import com.soracel.library_system.common.pagination.PaginationUtil;
-import com.soracel.library_system.domain.BookLoanStatus;
-import com.soracel.library_system.domain.BookLoanType;
-import com.soracel.library_system.domain.FineStatus;
-import com.soracel.library_system.domain.FineType;
-import com.soracel.library_system.exception.BookException;
-import com.soracel.library_system.exception.LoanException;
-import com.soracel.library_system.exception.NotFoundException;
-import com.soracel.library_system.exception.SubscriptionException;
+import com.soracel.library_system.domain.*;
+import com.soracel.library_system.exception.*;
 import com.soracel.library_system.mapper.BookLoanMapper;
 import com.soracel.library_system.model.*;
 import com.soracel.library_system.payload.dto.BookLoanDTO;
@@ -78,6 +72,15 @@ public class BookLoanServiceImpl implements BookLoanService {
 
         if (!book.getActive() || book.getAvailableCopies() == 0){
             throw new BookException("El libro no está disponible");
+        }
+
+        //CHECK IF checkout comes from fulfilled reservations
+        if (request.getReservationId() != null){
+            reservationService.updateFulfilledReservation(request.getReservationId(), user.getId(), book.getId());
+
+        } else {
+            //CHECK IF THERE ARE OTHER USERS' RESERVATIONS
+            reservationService.checkFulfilledReservationsForBook(book,  user.getId());
         }
 
         //CHECK IF USER ALREADY CHECKED OUT THE BOOK
@@ -274,7 +277,7 @@ public class BookLoanServiceImpl implements BookLoanService {
     }
 
     @Transactional
-    @Scheduled(cron = "0 * * * * *")
+    @Scheduled(cron = "* * 8 * * *")
     @Override
     public void updateOverdueBookLoan() {
 //        Pageable pageable = PageRequest.of(0, 1000);
