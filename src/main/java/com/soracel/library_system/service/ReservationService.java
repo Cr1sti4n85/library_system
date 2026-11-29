@@ -1,6 +1,8 @@
 package com.soracel.library_system.service;
 
 import com.soracel.library_system.domain.ReservationStatus;
+import com.soracel.library_system.model.Book;
+import com.soracel.library_system.model.Reservation;
 import com.soracel.library_system.payload.dto.ReservationDTO;
 import com.soracel.library_system.payload.request.ReservationRequest;
 import com.soracel.library_system.payload.request.ReservationSearchRequest;
@@ -16,7 +18,7 @@ public interface ReservationService {
 
     void expireReservation();
 
-    void makeReservationAvailable();
+    void makeReservationAvailable(Book book);
 
     ReservationDTO fulfillReservation(Long reservationId);
 
@@ -28,4 +30,7 @@ public interface ReservationService {
                                                     Boolean activeOnly, int page, int size,
                                                     Long bookId, String sortBy, String sortDirection);
 
+    void updateFulfilledReservation(Long reservationId, Long userId, Long bookId);
+
+    void checkFulfilledReservationsForBook(Book book, Long userId);
 }

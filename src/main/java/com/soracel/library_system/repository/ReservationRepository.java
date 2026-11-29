@@ -23,10 +23,12 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     @Query("""
     SELECT r FROM Reservation r
-    WHERE r.status = 'AVAILABLE'
-    AND r.availableUntil < :currentDateTime
+    WHERE (r.status = 'AVAILABLE' AND r.availableUntil < :currentDateTime)
+    OR (r.status = 'FULFILLED' AND r.fulfilledAt <= :threeDaysAgo)
     """)
-    List<Reservation> findExpiredReservations(@Param("currentDateTime") LocalDateTime currentDateTime);
+    List<Reservation> findExpiredReservations(
+            @Param("currentDateTime") LocalDateTime currentDateTime,
+            @Param("twoDaysAgo") LocalDateTime threeDaysAgo);
 
     @Query("""
     SELECT CASE WHEN COUNT(r) > 0
@@ -65,4 +67,17 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
             @Param("activeOnly") boolean activeOnly,
             Pageable pageable
     );
+
+     Optional<Reservation> findByIdAndUserIdAndBookId(Long reservationId, Long userId, Long bookId);
+
+    @Query("""
+    SELECT r FROM Reservation r
+    WHERE r.book.id = :bookId
+    AND r.user.id != :userId
+    AND r.status = :status
+    AND r.checkoutCompleted = false
+    """)
+    List<Reservation> findFulfilledReservationsForOtherUsers(@Param("bookId")Long bookId,
+                                                             @Param("userId") Long userId,
+                                                             @Param("status") ReservationStatus status);
 }

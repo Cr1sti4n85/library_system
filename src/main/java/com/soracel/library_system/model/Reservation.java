@@ -46,6 +46,9 @@ public class Reservation {
 
     private Integer queuePosition;
 
+    @Builder.Default
+    private boolean checkoutCompleted = false;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean notificationSent = false;
@@ -59,8 +62,7 @@ public class Reservation {
     private LocalDateTime updatedAt;
 
     public boolean hasExpired() {
-        return status == ReservationStatus.AVAILABLE
-                && availableUntil != null
+        return status == ReservationStatus.AVAILABLE && availableUntil != null
                 && LocalDateTime.now().isAfter(availableUntil);
     }
 
