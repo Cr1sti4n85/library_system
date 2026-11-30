@@ -14,14 +14,11 @@ import com.soracel.library_system.repository.GenreRepository;
 import com.soracel.library_system.service.BookService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -81,8 +78,6 @@ public class BookServiceImpl implements BookService {
 
         Book existingBook = bookRepository.findById(bookId)
                 .orElseThrow(() -> new NotFoundException("Libro no encontrado"));
-
-        //TODO: validate total copies can't be less than the sum of available + borrowed
 
         BookMapper.updateEntityFromDTO(bookDTO, existingBook);
 

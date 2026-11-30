@@ -11,6 +11,7 @@ import com.soracel.library_system.payload.dto.PaymentDTO;
 import com.soracel.library_system.repository.FineRepository;
 import com.soracel.library_system.repository.PaymentRepository;
 import com.soracel.library_system.repository.SubscriptionRepository;
+import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.SubscriptionService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -30,6 +31,7 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubscriptionService  subscriptionService;
     private final SubscriptionRepository  subscriptionRepository;
     private final FineRepository fineRepository;
+    private final EmailService emailService;
 
     @Override
     public void createPayment(User user, Subscription subscription,
