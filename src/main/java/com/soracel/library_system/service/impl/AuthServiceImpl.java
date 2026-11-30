@@ -16,6 +16,7 @@ import com.soracel.library_system.service.AuthService;
 import com.soracel.library_system.service.EmailService;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -24,6 +25,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -37,6 +40,8 @@ public class AuthServiceImpl implements AuthService {
     private final CustomUserServiceImpl customUserService;
     private final PasswordResetTokenRepository  passwordResetTokenRepository;
     private final EmailService emailService;
+    @Value("${websiteUrl}")
+    private String websiteUrl;
 
     @Override
     public AuthResponse signup(UserDTO request) {
@@ -91,22 +96,27 @@ public class AuthServiceImpl implements AuthService {
 
     @Transactional
     public void createPasswordResetToken(String email) {
-        String frontEndURL = "http://localhost:5173/";
-        User user = userRepository.findByEmail(email).orElseThrow(() -> new InvalidEmailException("Email no existe"));
-        String temporaryToken = UUID.randomUUID().toString();
+        userRepository.findByEmail(email)
+                .ifPresent(u -> {
+                    String temporaryToken = UUID.randomUUID().toString();
 
-        PasswordResetToken resetToken = PasswordResetToken.builder()
-                .token(temporaryToken)
-                .user(user)
-                .expiryDate(LocalDateTime.now().plusMinutes(10))
-                .build();
-        passwordResetTokenRepository.save(resetToken);
-        String resetLink = frontEndURL + temporaryToken;
-        String subject = "Restablecimiento de contraseña";
-        String body = "Has enviado una solicitud para restablecer tu contraseña. Usa el siguiente enlace, el cual" +
-                "será válido durante los próximos 10 minutos: " + resetLink;
+                    PasswordResetToken resetToken = PasswordResetToken.builder()
+                            .token(temporaryToken)
+                            .user(u)
+                            .expiryDate(LocalDateTime.now().plusMinutes(10))
+                            .build();
+                    passwordResetTokenRepository.save(resetToken);
+                    String resetLink = "%s/reset-token/%s".formatted(websiteUrl, temporaryToken);
+                    String subject = "Restablecimiento de contraseña";
 
-        emailService.sendEmail(user.getEmail(), subject, body);
+                    String template = "email/reset-pass-notification";
+                    Map<String, Object> data = new HashMap<>();
+                    data.put("name", u.getFullName());
+                    data. put("resetLink", resetLink);
+
+                    emailService.sendEmailWithTemplate(email, subject, template, data);
+                });
+
     }
 
     @Transactional
