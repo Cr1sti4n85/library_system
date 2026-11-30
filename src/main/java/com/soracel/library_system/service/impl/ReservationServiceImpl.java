@@ -12,6 +12,7 @@ import com.soracel.library_system.payload.request.ReservationRequest;
 import com.soracel.library_system.payload.response.PageResponse;
 import com.soracel.library_system.repository.BookRepository;
 import com.soracel.library_system.repository.ReservationRepository;
+import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.ReservationService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +23,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 @Service
@@ -32,6 +35,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final ReservationRepository reservationRepository;
     private final UserService  userService;
     private final BookRepository bookRepository;
+    private final EmailService  emailService;
 
     @Override
     public ReservationDTO createReservation(ReservationRequest request) {
