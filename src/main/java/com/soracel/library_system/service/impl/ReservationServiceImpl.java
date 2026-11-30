@@ -21,12 +21,15 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+
+import static org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT;
 
 @Service
 @RequiredArgsConstructor
@@ -139,6 +142,7 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Transactional
+
     @Scheduled(cron = "* * 7 * * *")
     public void expireReservation() {
         LocalDateTime now = LocalDateTime.now();
@@ -161,7 +165,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    @Override
+    @TransactionalEventListener(phase = AFTER_COMMIT)
     public void makeReservationAvailable(Book book) {
         Reservation firstReservationInQueue = reservationRepository
                 .findByBookIdAndStatusOrderByQueuePositionAsc(book.getId(), ReservationStatus.PENDING)
@@ -169,9 +173,19 @@ public class ReservationServiceImpl implements ReservationService {
         if (firstReservationInQueue != null){
             updateAvailability(firstReservationInQueue);
             reorganizeReservationQueue(book.getId());
-        }
-//         TODO enviar notificacion el cliente por email y el link para realizar el préstamo
 
+            String to = firstReservationInQueue.getUser().getEmail();
+            String subject = "Reserva de libro disponible";
+            String template = "email/reservation-notification";
+            Map<String, Object> data = new HashMap<>();
+            data.put("name", firstReservationInQueue.getUser().getFullName());
+            data.put("bookTitle",  book.getTitle());
+            data.put("availableUntil", firstReservationInQueue.getAvailableUntil());
+            data.put("link", "https://library-system.com.mx/reservaciones");
+            data.put("year", LocalDateTime.now().getYear());
+
+            emailService.sendEmailWithTemplate(to, subject, template, data);
+        }
 
     }
 
