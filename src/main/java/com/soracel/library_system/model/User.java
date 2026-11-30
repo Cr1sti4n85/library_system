@@ -59,6 +59,9 @@ public class User {
     private Set<Subscription> subscriptions = new HashSet<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST)
+    private Set<PasswordResetToken> resetTokens = new HashSet<>();
+
+    @OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST)
     private List<BookLoan> bookLoans = new ArrayList<>();
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST)

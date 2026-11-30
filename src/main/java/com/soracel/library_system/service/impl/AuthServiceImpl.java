@@ -14,6 +14,7 @@ import com.soracel.library_system.repository.PasswordResetTokenRepository;
 import com.soracel.library_system.repository.UserRepository;
 import com.soracel.library_system.service.AuthService;
 import com.soracel.library_system.service.EmailService;
+import com.soracel.library_system.utils.PasswordResetTokenUtil;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -98,10 +99,12 @@ public class AuthServiceImpl implements AuthService {
     public void createPasswordResetToken(String email) {
         userRepository.findByEmail(email)
                 .ifPresent(u -> {
-                    String temporaryToken = UUID.randomUUID().toString();
+                    passwordResetTokenRepository.deleteByUserId(u.getId());
+                    String temporaryToken = PasswordResetTokenUtil.generateRawToken();
+                    String tokenHash = PasswordResetTokenUtil.hashToken(temporaryToken);
 
                     PasswordResetToken resetToken = PasswordResetToken.builder()
-                            .token(temporaryToken)
+                            .tokenHash(tokenHash)
                             .user(u)
                             .expiryDate(LocalDateTime.now().plusMinutes(10))
                             .build();
@@ -121,9 +124,10 @@ public class AuthServiceImpl implements AuthService {
 
     @Transactional
     public void resetPassword(String resetToken, String newPassword) {
+        String tokenHash = PasswordResetTokenUtil.hashToken(resetToken);
         PasswordResetToken foundResetToken =  passwordResetTokenRepository
-                .findByToken(resetToken)
-                .orElseThrow(() -> new NotFoundException("El token proporcionado no es válido"));
+                .findByTokenHash(tokenHash)
+                .orElseThrow(() -> new IllegalArgumentException("El token proporcionado no es válido"));
 
         if (foundResetToken.isTokenExpired()){
             //remove token from db
