@@ -116,6 +116,7 @@ public class AuthServiceImpl implements AuthService {
                     Map<String, Object> data = new HashMap<>();
                     data.put("name", u.getFullName());
                     data. put("resetLink", resetLink);
+                    data.put("year", LocalDateTime.now().getYear());
 
                     emailService.sendEmailWithTemplate(email, subject, template, data);
                 });

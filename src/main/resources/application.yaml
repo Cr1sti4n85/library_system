@@ -34,5 +34,5 @@ stripe:
   webhook-secret: ${STRIPE_WEBHOOK_SECRET}
 
 websiteUrl:  https://unconsulting-renato-nonspecific.ngrok-free.dev
-
+customerPortal: ${STRIPE_CUSTOMER_PORTAL}
 overdueBaseAmount: 7

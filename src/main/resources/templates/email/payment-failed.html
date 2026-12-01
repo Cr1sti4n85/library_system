@@ -1,0 +1,313 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pago de suscripción fallido</title>
+
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #f4f6f9;
+            font-family: Arial, Helvetica, sans-serif;
+            color: #333333;
+        }
+
+        .email-wrapper {
+            width: 100%;
+            padding: 40px 15px;
+            box-sizing: border-box;
+        }
+
+        .email-container {
+            max-width: 560px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.06);
+        }
+
+        .email-header {
+            background-color: #9f3030;
+            padding: 30px 25px;
+            text-align: center;
+            color: #ffffff;
+        }
+
+        .email-header h1 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .email-header p {
+            margin: 10px 0 0;
+            font-size: 14px;
+            color: #f8dddd;
+        }
+
+        .email-body {
+            padding: 35px 30px;
+            line-height: 1.6;
+        }
+
+        .greeting {
+            font-size: 17px;
+            margin-top: 0;
+        }
+
+        .message {
+            font-size: 15px;
+            color: #555555;
+        }
+
+        .payment-status {
+            margin: 25px 0;
+            padding: 18px;
+            background-color: #fff0f0;
+            border-left: 4px solid #d9534f;
+            border-radius: 6px;
+        }
+
+        .payment-status p {
+            margin: 0;
+            color: #9f3030;
+            font-size: 14px;
+        }
+
+        .subscription-card {
+            margin: 25px 0;
+            padding: 20px;
+            background-color: #f5f7fa;
+            border-radius: 8px;
+        }
+
+        .subscription-card h2 {
+            margin: 0 0 18px;
+            font-size: 17px;
+            color: #263b5e;
+        }
+
+        .detail-row {
+            padding: 9px 0;
+            border-bottom: 1px solid #e5e9ef;
+            font-size: 14px;
+        }
+
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+
+        .detail-label {
+            color: #788394;
+        }
+
+        .detail-value {
+            color: #333333;
+            font-weight: bold;
+            overflow-wrap: anywhere;
+        }
+
+        .inactive-status {
+            color: #c0392b;
+            font-weight: bold;
+        }
+
+        .action-message {
+            margin: 25px 0;
+            padding: 18px;
+            background-color: #fff8e6;
+            border-radius: 6px;
+            color: #806321;
+            font-size: 14px;
+        }
+
+        .button-container {
+            text-align: center;
+            margin: 30px 0;
+        }
+
+        .button {
+            display: inline-block;
+            padding: 14px 28px;
+            background-color: #3973c6;
+            color: #ffffff !important;
+            text-decoration: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: bold;
+        }
+
+        .security-notice {
+            margin: 25px 0;
+            color: #777777;
+            font-size: 13px;
+        }
+
+        .email-footer {
+            padding: 20px 25px;
+            background-color: #f8f9fb;
+            text-align: center;
+            border-top: 1px solid #eeeeee;
+        }
+
+        .email-footer p {
+            margin: 5px 0;
+            font-size: 12px;
+            color: #888888;
+        }
+
+        @media only screen and (max-width: 480px) {
+            .email-wrapper {
+                padding: 15px 8px;
+            }
+
+            .email-body {
+                padding: 25px 20px;
+            }
+
+            .email-header h1 {
+                font-size: 21px;
+            }
+
+            .button {
+                display: block;
+                padding: 14px 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="email-wrapper">
+    <div class="email-container">
+
+        <!-- Header -->
+        <div class="email-header">
+            <h1>Pago de suscripción fallido</h1>
+            <p>Necesitamos que revises tus datos de pago</p>
+        </div>
+
+        <!-- Body -->
+        <div class="email-body">
+
+            <p class="greeting">
+                Hola
+                <strong th:text="${data.userName} ?: 'Usuario'">
+                    Usuario
+                </strong>,
+            </p>
+
+            <p class="message">
+                No hemos podido procesar el pago correspondiente a tu
+                suscripción. Por este motivo, tu suscripción ha quedado
+                inactiva.
+            </p>
+
+            <!-- Payment status -->
+            <div class="payment-status">
+                <p>
+                    <strong>Estado del pago:</strong> Fallido
+                    <br>
+                    <strong>Estado de la suscripción:</strong> Inactiva
+                </p>
+            </div>
+
+            <!-- Subscription details -->
+            <div class="subscription-card">
+
+                <h2>Detalles de tu suscripción</h2>
+
+                <div class="detail-row">
+                    <span class="detail-label">Plan:</span>
+                    <span class="detail-value"
+                          th:text="${data.planName}">
+                        Plan Premium
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Importe:</span>
+                    <span class="detail-value"
+                          th:text="${'$' + #numbers.formatDecimal(data.amount, 1, 'COMMA', 2, 'POINT') + ' MXN'}">
+                        $99.00 MXN
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">ID de suscripción:</span>
+                    <span class="detail-value"
+                          th:text="${data.subscriptionId}">
+                        sub_123456789
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Fecha del pago:</span>
+                    <span class="detail-value"
+                          th:text="${data.paymentIntentDate != null ? #temporals.format(data.paymentIntentDate, 'dd/MM/yyyy HH:mm') : 'No disponible'}">
+                        30/11/2026 18:00
+                    </span>
+                </div>
+
+                <div class="detail-row">
+                    <span class="detail-label">Estado actual:</span>
+                    <span class="inactive-status">
+                        Inactiva
+                    </span>
+                </div>
+
+            </div>
+
+            <p class="message">
+                Para recuperar el acceso a los beneficios de tu
+                suscripción, necesitas actualizar tus datos de pago
+                desde nuestro portal de clientes.
+            </p>
+
+            <!-- Action message -->
+            <div class="action-message">
+                <strong>¿Qué debes hacer?</strong>
+                <br>
+                Ingresa al portal de clientes, revisa tu método de pago
+                y actualiza los datos de tu tarjeta si es necesario.
+            </div>
+
+            <!-- Customer portal button -->
+            <div class="button-container">
+                <a class="button"
+                   th:href="${data.customerPortal}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    Actualizar datos de pago
+                </a>
+            </div>
+
+            <div class="security-notice">
+                Si ya actualizaste tus datos de pago, puedes ignorar
+                este mensaje si tu suscripción ya fue reactivada.
+            </div>
+
+            <p class="message">
+                Gracias por confiar en nosotros.
+                <br>
+                <strong>Equipo de Biblioteca</strong>
+            </p>
+
+        </div>
+
+        <!-- Footer -->
+        <div class="email-footer">
+            <p>Este es un correo automático, por favor no respondas a este mensaje.</p>
+            <p>&copy; <span th:href="${data.year}">2026</span> Sistema de Biblioteca. Todos los derechos reservados.</p>
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>
