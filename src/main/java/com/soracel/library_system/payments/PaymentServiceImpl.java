@@ -15,12 +15,15 @@ import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.SubscriptionService;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.HashMap;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -32,6 +35,8 @@ public class PaymentServiceImpl implements PaymentService {
     private final SubscriptionRepository  subscriptionRepository;
     private final FineRepository fineRepository;
     private final EmailService emailService;
+    @Value("${customerPortal}")
+    private String customerPortal;
 
     @Override
     public void createPayment(User user, Subscription subscription,
@@ -156,9 +161,7 @@ public class PaymentServiceImpl implements PaymentService {
                             PaymentStatus.FAILED,
                             paymentResult.getPaidAt()
                     );
-                    //TODO send email to notify client.
                 }
-                //TODO send notification when payment failed comes from subscription?
             }
             if (PaymentStatus.SUBSCRIPTION_FAILED ==  paymentResult.getPaymentStatus()) {
                 User foundUser = userService.getUserById(paymentResult.getMetadata().get("userId"));
@@ -182,7 +185,19 @@ public class PaymentServiceImpl implements PaymentService {
                         PaymentStatus.SUBSCRIPTION_FAILED,
                         paymentResult.getPaidAt()
                     );
-                //TODO notify by email, send link to change account details
+                String to = foundUser.getEmail();
+                String subject = "Pago de suscripción fallido";
+                String template = "email/payment-failed";
+                Map<String, Object> data = new HashMap<>();
+                data.put("userName", foundUser.getFullName());
+                data. put("planName", subscription.getPlan().getPlanName());
+                data.put("amount", subscription.getPrice());
+                data.put("subscriptionId",  subscription.getSubscriptionId());
+                data.put("customerPortal", customerPortal);
+                data.put("paymentIntentDate", paymentResult.getPaidAt());
+                data.put("year", LocalDateTime.now().getYear());
+
+                emailService.sendEmailWithTemplate(to, subject, template, data);
 
             }
         });
