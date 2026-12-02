@@ -19,8 +19,8 @@ public interface PaymentService {
                           Fine fine,
                           PaymentType paymentType,
                           PaymentProvider provider,
-                          String customerId,
                           String invoiceId,
+                          String paymentIntentId,
                           BigDecimal amount,
                           PaymentStatus status,
                           LocalDateTime paidAt

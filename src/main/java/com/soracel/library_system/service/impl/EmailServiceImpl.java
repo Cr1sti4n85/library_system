@@ -42,7 +42,6 @@ public class EmailServiceImpl implements EmailService {
         Context ctx = new Context();
         String template = null;
         String subject = null;
-        data.put("year", LocalDateTime.now().getYear());
         switch (emailType) {
             case PASSWORD_RESET -> {
                 template = "email/reset-pass-notification";
@@ -57,6 +56,16 @@ public class EmailServiceImpl implements EmailService {
             case PAYMENT_FAILED -> {
                 template = "email/payment-failed";
                 subject = "Pago de suscripción fallido";
+                ctx.setVariable("data", data);
+            }
+            case FINE_SUCCEEDED -> {
+                template = "email/fine-succeeded";
+                subject = "Pago de multa exitoso";
+                ctx.setVariable("data", data);
+            }
+            case SUBSCRIPTION_SUCCEEDED -> {
+                template = "email/subscription-succeeded";
+                subject = "Pago de suscripción exitoso";
                 ctx.setVariable("data", data);
             }
             default -> System.out.println("Error");
