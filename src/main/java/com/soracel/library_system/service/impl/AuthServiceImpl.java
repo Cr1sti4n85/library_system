@@ -1,6 +1,7 @@
 package com.soracel.library_system.service.impl;
 
 import com.soracel.library_system.configurations.JwtUtil;
+import com.soracel.library_system.domain.EmailType;
 import com.soracel.library_system.exception.ExpiredTokenException;
 import com.soracel.library_system.exception.InvalidCredentialsException;
 import com.soracel.library_system.exception.InvalidEmailException;
@@ -109,16 +110,11 @@ public class AuthServiceImpl implements AuthService {
                             .expiryDate(LocalDateTime.now().plusMinutes(10))
                             .build();
                     passwordResetTokenRepository.save(resetToken);
+
                     String resetLink = "%s/reset-token/%s".formatted(websiteUrl, temporaryToken);
-                    String subject = "Restablecimiento de contraseña";
+                    emailService.sendEmailWithTemplate(EmailType.PASSWORD_RESET, email,
+                            Map.of("name", u.getFullName(), "resetLink", resetLink));
 
-                    String template = "email/reset-pass-notification";
-                    Map<String, Object> data = new HashMap<>();
-                    data.put("name", u.getFullName());
-                    data. put("resetLink", resetLink);
-                    data.put("year", LocalDateTime.now().getYear());
-
-                    emailService.sendEmailWithTemplate(email, subject, template, data);
                 });
 
     }

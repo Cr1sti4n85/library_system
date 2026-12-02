@@ -1,5 +1,6 @@
 package com.soracel.library_system.service.impl;
 
+import com.soracel.library_system.domain.EmailType;
 import com.soracel.library_system.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -11,6 +12,9 @@ import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
+
+import java.time.LocalDateTime;
+import java.util.Map;
 
 @Service
 @AllArgsConstructor
@@ -34,10 +38,31 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendEmailWithTemplate(String recipient, String subject, String templateName, Object model) {
-        Context  context = new Context();
-        context.setVariable("data", model);
-        String htmlContent = templateEngine.process(templateName, context);
+    public void sendEmailWithTemplate(EmailType emailType, String recipient, Map<String, Object> data) {
+        Context ctx = new Context();
+        String template = null;
+        String subject = null;
+        data.put("year", LocalDateTime.now().getYear());
+        switch (emailType) {
+            case PASSWORD_RESET -> {
+                template = "email/reset-pass-notification";
+                subject = "Restablecimiento de contraseña";
+                ctx.setVariable("data", data);
+            }
+            case RESERVATION_AVAILABLE -> {
+                template = "email/reservation-notification";
+                subject = "Reserva de libro disponible";
+                ctx.setVariable("data", data);
+            }
+            case PAYMENT_FAILED -> {
+                template = "email/payment-failed";
+                subject = "Pago de suscripción fallido";
+                ctx.setVariable("data", data);
+            }
+            default -> System.out.println("Error");
+
+        }
+        String htmlContent = templateEngine.process(template, ctx);
         sendEmail(recipient, subject, htmlContent);
     }
 }

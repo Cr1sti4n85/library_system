@@ -185,19 +185,15 @@ public class PaymentServiceImpl implements PaymentService {
                         PaymentStatus.SUBSCRIPTION_FAILED,
                         paymentResult.getPaidAt()
                     );
-                String to = foundUser.getEmail();
-                String subject = "Pago de suscripción fallido";
-                String template = "email/payment-failed";
-                Map<String, Object> data = new HashMap<>();
-                data.put("userName", foundUser.getFullName());
-                data. put("planName", subscription.getPlan().getPlanName());
-                data.put("amount", subscription.getPrice());
-                data.put("subscriptionId",  subscription.getSubscriptionId());
-                data.put("customerPortal", customerPortal);
-                data.put("paymentIntentDate", paymentResult.getPaidAt());
-                data.put("year", LocalDateTime.now().getYear());
+                String recipient = foundUser.getEmail();
 
-                emailService.sendEmailWithTemplate(to, subject, template, data);
+                emailService.sendEmailWithTemplate(EmailType.PAYMENT_FAILED, recipient,
+                        Map.of("userName", foundUser.getFullName(),
+                                "planName", subscription.getPlan().getPlanName(),
+                                "amount", subscription.getPrice(),
+                                "subscriptionId",  subscription.getSubscriptionId(),
+                                "customerPortal", customerPortal,
+                                "paymentIntentDate", paymentResult.getPaidAt()));
 
             }
         });
