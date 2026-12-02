@@ -51,7 +51,7 @@ public class Payment {
 
     private String invoiceId;
 
-    private String customerId;
+    private String paymentIntentId;
 
     private LocalDateTime paidAt;
 

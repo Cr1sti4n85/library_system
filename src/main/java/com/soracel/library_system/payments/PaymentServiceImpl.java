@@ -19,11 +19,13 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.HashMap;
 import java.util.Map;
+
+import static org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT;
 
 @Service
 @RequiredArgsConstructor
@@ -41,23 +43,23 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public void createPayment(User user, Subscription subscription,
                               Fine fine, PaymentType paymentType,
-                              PaymentProvider provider, String customerId,
-                              String invoiceId, BigDecimal amount, PaymentStatus status,
-                              LocalDateTime paidAt
+                              PaymentProvider provider, String invoiceId,
+                              String paymentIntentId, BigDecimal amount,
+                              PaymentStatus status, LocalDateTime paidAt
 
     ) {
 
         Payment.PaymentBuilder builder = Payment.builder()
                 .user(user)
                 .paymentProvider(provider)
-                .customerId(customerId)
                 .paymentType(paymentType)
                 .status(status)
                 .amount(amount)
                 .paidAt(paidAt);
 
         if (subscription == null) {
-            builder.fine(fine);
+            builder.fine(fine)
+                    .paymentIntentId(paymentIntentId);
         } else {
             builder.subscription(subscription)
                     .invoiceId(invoiceId);
@@ -73,7 +75,7 @@ public class PaymentServiceImpl implements PaymentService {
         return payments.map(PaymentMapper::toDTO);
     }
 
-    @Override
+    @TransactionalEventListener(phase = AFTER_COMMIT)
     public void handleWebhookEvent(WebhookRequest request) {
         paymentGateway.parseWebhook(request).ifPresent(paymentResult -> {
 
@@ -98,7 +100,6 @@ public class PaymentServiceImpl implements PaymentService {
             }
 
             if (PaymentStatus.SUCCEEDED ==  paymentResult.getPaymentStatus()) {
-                //in subscriptions it's not null
                 if (paymentResult.getCustomerId() == null){
                     Fine fine = fineRepository.findById(paymentResult.getMetadata().get("fineId"))
                             .orElseThrow(() -> new NotFoundException("Multa no encontrada"));
@@ -110,10 +111,24 @@ public class PaymentServiceImpl implements PaymentService {
                             PaymentType.FINE,
                             PaymentProvider.STRIPE,
                             null,
-                            null,
+                            paymentResult.getPaymentIntentId(),
                             fine.getAmount(),
                             PaymentStatus.SUCCEEDED,
                             paymentResult.getPaidAt());
+
+                    String recipient = fine.getUser().getEmail();
+                    emailService.sendEmailWithTemplate(EmailType.FINE_SUCCEEDED,
+                            recipient,
+                            Map.of(
+                                    "userName", fine.getUser().getFullName(),
+                                    "amount", fine.getAmount(),
+                                    "paidAt", paymentResult.getPaidAt(),
+                                        "paymentIntentId", paymentResult.getPaymentIntentId(),
+                                    "status", "Pagado",
+                                    "reason", fine.getFineReason(),
+                                    "year", LocalDateTime.now().getYear()
+                            ));
+
 
                 }
 
@@ -137,11 +152,25 @@ public class PaymentServiceImpl implements PaymentService {
                         null,
                         PaymentType.SUBSCRIPTION,
                         PaymentProvider.STRIPE,
-                        paymentResult.getCustomerId(),
                         paymentResult.getInvoiceId(),
+                        null,
                         subscription.getPrice(),
                         PaymentStatus.SUBSCRIPTION_SUCCEEDED,
                         paymentResult.getPaidAt());
+
+                String recipient = user.getEmail();
+                emailService.sendEmailWithTemplate(EmailType.SUBSCRIPTION_SUCCEEDED,
+                        recipient,
+                        Map.of(
+                                "userName", user.getFullName(),
+                                "subscriptionName", subscription.getPlanName(),
+                                "amount", subscription.getPrice(),
+                                "paidAt", paymentResult.getPaidAt(),
+                                "subscriptionId", paymentResult.getSubscriptionId(),
+                                "invoiceId", paymentResult.getInvoiceId(),
+                                "status", "Pagado",
+                                "year", LocalDateTime.now().getYear()
+                        ));
 
             }
             if (PaymentStatus.FAILED ==  paymentResult.getPaymentStatus()) {
@@ -156,7 +185,7 @@ public class PaymentServiceImpl implements PaymentService {
                             PaymentType.FINE,
                             PaymentProvider.STRIPE,
                             null,
-                            null,
+                            paymentResult.getPaymentIntentId(),
                             fine.getAmount(),
                             PaymentStatus.FAILED,
                             paymentResult.getPaidAt()
@@ -179,25 +208,22 @@ public class PaymentServiceImpl implements PaymentService {
                         null,
                         PaymentType.SUBSCRIPTION,
                         PaymentProvider.STRIPE,
-                        paymentResult.getCustomerId(),
                         paymentResult.getInvoiceId(),
+                        null,
                         updatedSub.getPrice(),
                         PaymentStatus.SUBSCRIPTION_FAILED,
                         paymentResult.getPaidAt()
                     );
-                String to = foundUser.getEmail();
-                String subject = "Pago de suscripción fallido";
-                String template = "email/payment-failed";
-                Map<String, Object> data = new HashMap<>();
-                data.put("userName", foundUser.getFullName());
-                data. put("planName", subscription.getPlan().getPlanName());
-                data.put("amount", subscription.getPrice());
-                data.put("subscriptionId",  subscription.getSubscriptionId());
-                data.put("customerPortal", customerPortal);
-                data.put("paymentIntentDate", paymentResult.getPaidAt());
-                data.put("year", LocalDateTime.now().getYear());
+                String recipient = foundUser.getEmail();
 
-                emailService.sendEmailWithTemplate(to, subject, template, data);
+                emailService.sendEmailWithTemplate(EmailType.PAYMENT_FAILED, recipient,
+                        Map.of("userName", foundUser.getFullName(),
+                                "planName", subscription.getPlan().getPlanName(),
+                                "amount", subscription.getPrice(),
+                                "subscriptionId",  subscription.getSubscriptionId(),
+                                "customerPortal", customerPortal,
+                                "paymentIntentDate", paymentResult.getPaidAt(),
+                                "year", LocalDateTime.now().getYear()));
 
             }
         });

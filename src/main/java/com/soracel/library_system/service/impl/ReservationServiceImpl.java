@@ -2,6 +2,7 @@ package com.soracel.library_system.service.impl;
 
 import com.soracel.library_system.common.pagination.PaginationUtil;
 import com.soracel.library_system.domain.BookLoanStatus;
+import com.soracel.library_system.domain.EmailType;
 import com.soracel.library_system.domain.ReservationStatus;
 import com.soracel.library_system.domain.UserRole;
 import com.soracel.library_system.exception.*;
@@ -174,17 +175,18 @@ public class ReservationServiceImpl implements ReservationService {
             updateAvailability(firstReservationInQueue);
             reorganizeReservationQueue(book.getId());
 
-            String to = firstReservationInQueue.getUser().getEmail();
-            String subject = "Reserva de libro disponible";
-            String template = "email/reservation-notification";
-            Map<String, Object> data = new HashMap<>();
-            data.put("name", firstReservationInQueue.getUser().getFullName());
-            data.put("bookTitle",  book.getTitle());
-            data.put("availableUntil", firstReservationInQueue.getAvailableUntil());
-            data.put("link", "https://library-system.com.mx/reservaciones");
-            data.put("year", LocalDateTime.now().getYear());
+            String recipient = firstReservationInQueue.getUser().getEmail();
 
-            emailService.sendEmailWithTemplate(to, subject, template, data);
+            emailService.sendEmailWithTemplate(EmailType.RESERVATION_AVAILABLE,
+                    recipient,
+                    Map.of(
+                            "name", firstReservationInQueue.getUser().getFullName(),
+                            "bookTitle",  book.getTitle(),
+                            "availableUntil", firstReservationInQueue.getAvailableUntil(),
+                            "link", "https://library-system.com.mx/reservaciones",
+                            "year", LocalDateTime.now().getYear()
+                            )
+                    );
         }
 
     }
