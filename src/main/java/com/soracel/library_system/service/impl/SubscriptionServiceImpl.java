@@ -90,15 +90,14 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public void activateSubscription(PaymentResult paymentResult) {
-
+    public void activateSubscription(Long subscriptionId, String customerId, String stripeSubscriptionId) {
         Subscription sub = subscriptionRepository
-                .findByIdAndStatus(paymentResult.getMetadata().get("subscriptionId"), SubscriptionStatus.PENDING)
+                .findByIdAndStatus(subscriptionId, SubscriptionStatus.PENDING)
                 .orElseThrow(() -> new NotFoundException("No se encuentra la suscripción"));
-        sub.setCustomerId(paymentResult.getCustomerId());
+        sub.setCustomerId(customerId);
         sub.setIsActive(true);
         sub.setStatus(SubscriptionStatus.ACTIVE);
-        sub.setSubscriptionId(paymentResult.getSubscriptionId());
+        sub.setSubscriptionId(stripeSubscriptionId);
         subscriptionRepository.save(sub);
     }
 

@@ -18,7 +18,6 @@ import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 import java.time.*;
-import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Objects;
@@ -124,6 +123,7 @@ public class StripePaymentGateway implements PaymentGateway {
                             .metadata(extractMetadata(event))
                             .paymentIntentId(extractPaymentIntent(event))
                             .subscriptionId(extractSubscriptionId(event))
+                            .eventId(event.getId())
                             .build());
 
                 case "payment_intent.succeeded" ->
@@ -133,6 +133,7 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .metadata(extractMetadata(event))
                                 .paidAt(extractCreationPayment(event))
                                 .customerId(extractCustomerId(event))
+                                .eventId(event.getId())
                                 .build());
 
                 case "invoice.paid" ->
@@ -140,10 +141,10 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .paymentStatus(PaymentStatus.SUBSCRIPTION_SUCCEEDED)
                                 .customerId(extractCustomerId(event))
                                 .invoiceId(extractInvoiceId(event))
-                                .metadata(extractMetadata(event))
                                 .subscriptionId(extractSubscriptionId(event))
                                 .paidAt(extractCreationPayment(event))
                                 .subscriptionDates(extractSubscriptionDates(event))
+                                .eventId(event.getId())
                                 .build());
 
                 case "payment_intent.payment_failed" ->
@@ -153,15 +154,17 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .metadata(extractMetadata(event))
                                 .customerId(extractCustomerId(event))
                                 .paymentIntentId(extractPaymentIntent(event))
+                                .eventId(event.getId())
                                 .build());
 
                 case "invoice.payment_failed" ->
                         Optional.of(PaymentResult.builder()
                                 .paymentStatus(PaymentStatus.SUBSCRIPTION_FAILED)
                                 .customerId(extractCustomerId(event))
+                                .subscriptionId(extractSubscriptionId(event))
                                 .invoiceId(extractInvoiceId(event))
-                                .metadata(extractMetadata(event))
                                 .paidAt(extractCreationPayment(event))
+                                .eventId(event.getId())
                                 .build());
 
                 //TODO: add case for customer.subscription.updated when client cancels subscription
@@ -197,16 +200,6 @@ public class StripePaymentGateway implements PaymentGateway {
                 metadata.put("fineId", fineId);
             }
 
-        } else {
-            Invoice invoice = deserializeStripeObject(event, Invoice.class);
-            Long userId = Long.parseLong(invoice.getParent()
-                        .getSubscriptionDetails()
-                        .getMetadata().get("userId"));
-            Long subscriptionId = Long.parseLong(invoice.getParent()
-                                        .getSubscriptionDetails()
-                                        .getMetadata().get("subscriptionId"));
-            metadata.put("subscriptionId", subscriptionId);
-            metadata.put("userId", userId);
         }
         return metadata;
     }

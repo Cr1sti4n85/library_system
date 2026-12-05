@@ -18,7 +18,7 @@ public interface SubscriptionService {
 
     SubscriptionDTO cancelSubscription(Long subscriptionId, String reason);
 
-    void activateSubscription(PaymentResult result);
+    void activateSubscription(Long subscriptionId, String customerId, String stripeSubscriptionId);
 
     List<SubscriptionDTO> getAllSubscriptions(Pageable pageable);
 
