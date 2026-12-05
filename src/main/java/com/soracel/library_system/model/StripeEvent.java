@@ -54,7 +54,8 @@ public class StripeEvent {
 
     private LocalDateTime processedAt;
 
-    private Integer retryCount;
+    @Builder.Default
+    private Integer retryCount = 0;
 
     private String errorMessage;
 }
