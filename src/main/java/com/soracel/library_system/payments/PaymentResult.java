@@ -18,6 +18,7 @@ public class PaymentResult {
     private PaymentStatus paymentStatus;
     private String customerId;
     private Map<String, Long> metadata;
+    private String eventId;
     private String paymentIntentId;
     private String invoiceId;
     private LocalDateTime paidAt;
