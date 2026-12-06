@@ -93,19 +93,16 @@ public class StripeEventProcessor {
                         event.getPaymentStatus(),
                         event.getPaidAt());
 
-                String recipient = user.getEmail();
-
-                emailService.sendEmailWithTemplate(EmailType.SUBSCRIPTION_SUCCEEDED,
-                        recipient,
+                emailService.registerEmailData(user.getEmail(), EmailType.SUBSCRIPTION_SUCCEEDED,
                         Map.of(
-                                "userName", user.getFullName(),
-                                "subscriptionName", subscription.getPlanName(),
-                                "amount", subscription.getPrice(),
-                                "paidAt", event.getPaidAt(),
-                                "subscriptionId", event.getStripeSubscriptionId(),
-                                "invoiceId", event.getInvoiceId(),
-                                "status", "Pagado"
-                        ));
+                        "userName", user.getFullName(),
+                        "subscriptionName", subscription.getPlanName(),
+                        "amount", subscription.getPrice(),
+                        "paidAt", event.getPaidAt(),
+                        "subscriptionId", event.getStripeSubscriptionId(),
+                        "invoiceId", event.getInvoiceId(),
+                        "status", "Pagado"
+                ));
             }
             case SUBSCRIPTION_FAILED -> {
                 Subscription subscription = subscriptionService.findBySubscriptionId(event.getStripeSubscriptionId());
@@ -126,15 +123,17 @@ public class StripeEventProcessor {
                         event.getPaymentStatus(),
                         event.getPaidAt()
                     );
-                String recipient = user.getEmail();
 
-                emailService.sendEmailWithTemplate(EmailType.PAYMENT_FAILED, recipient,
-                        Map.of("userName", user.getFullName(),
-                                "planName", subscription.getPlan().getPlanName(),
+                emailService.registerEmailData(user.getEmail(), EmailType.PAYMENT_FAILED,
+                        Map.of(
+                                "userName", user.getFullName(),
+                                "subscriptionName", subscription.getPlanName(),
                                 "amount", subscription.getPrice(),
-                                "subscriptionId",  event.getStripeSubscriptionId(),
+                                "paidAt", event.getPaidAt(),
+                                "subscriptionId", event.getStripeSubscriptionId(),
                                 "customerPortal", customerPortal,
-                                "paymentIntentDate", event.getPaidAt()));
+                                "paymentIntentDate", event.getPaidAt()
+                        ));
 
             }
 
@@ -154,9 +153,7 @@ public class StripeEventProcessor {
                             event.getPaymentStatus(),
                             event.getPaidAt());
 
-                    String recipient = fine.getUser().getEmail();
-                    emailService.sendEmailWithTemplate(EmailType.FINE_SUCCEEDED,
-                            recipient,
+                    emailService.registerEmailData(fine.getUser().getEmail(), EmailType.FINE_SUCCEEDED,
                             Map.of(
                                     "userName", fine.getUser().getFullName(),
                                     "amount", fine.getAmount(),

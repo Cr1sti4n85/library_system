@@ -50,32 +50,28 @@ public class EmailServiceImpl implements EmailService {
             case PASSWORD_RESET -> {
                 template = "email/reset-pass-notification";
                 subject = "Restablecimiento de contraseña";
-                ctx.setVariable("data", data);
             }
             case RESERVATION_AVAILABLE -> {
                 template = "email/reservation-notification";
                 subject = "Reserva de libro disponible";
-                ctx.setVariable("data", data);
             }
             case PAYMENT_FAILED -> {
                 template = "email/payment-failed";
                 subject = "Pago de suscripción fallido";
-                ctx.setVariable("data", data);
             }
             case FINE_SUCCEEDED -> {
                 template = "email/fine-succeeded";
                 subject = "Pago de multa exitoso";
-                ctx.setVariable("data", data);
             }
             case SUBSCRIPTION_SUCCEEDED -> {
                 template = "email/subscription-succeeded";
                 subject = "Pago de suscripción exitoso";
-                ctx.setVariable("data", data);
             }
             default -> System.out.println("Error");
 
         }
         String htmlContent = templateEngine.process(template, ctx);
+        ctx.setVariable("data", data);
         sendEmail(recipient, subject, htmlContent);
     }
 

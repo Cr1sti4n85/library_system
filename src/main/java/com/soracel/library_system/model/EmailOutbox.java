@@ -24,8 +24,10 @@ public class EmailOutbox {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(nullable = false)
     private String recipient;
 
+    @Column(nullable = false)
     private EmailType emailType;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -40,6 +42,8 @@ public class EmailOutbox {
 
     @Builder.Default
     private int retryCount = 0;
+
+    private String errorMessage;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
