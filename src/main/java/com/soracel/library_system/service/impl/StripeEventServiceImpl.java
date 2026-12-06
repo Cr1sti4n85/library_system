@@ -1,6 +1,5 @@
 package com.soracel.library_system.service.impl;
 
-import com.soracel.library_system.exception.NotFoundException;
 import com.soracel.library_system.model.StripeEvent;
 import com.soracel.library_system.payments.PaymentException;
 import com.soracel.library_system.payments.PaymentResult;
