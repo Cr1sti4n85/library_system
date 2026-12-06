@@ -40,6 +40,7 @@ public class StripeEventProcessor {
         StripeEvent event = eventRepository.findById(eventId).orElseThrow();
         event.setErrorMessage(message);
         event.setStatus(EventProcessingStatus.FAILED);
+        event.setRetryCount(event.getRetryCount() + 1);
     }
 
     @Transactional

@@ -55,6 +55,7 @@ public class StripeEventServiceImpl implements StripeEventService {
 
             case SUBSCRIPTION_SUCCEEDED -> {
                 eventBuilder
+                        .customerId(result.getCustomerId())
                         .stripeSubscriptionId(result.getSubscriptionId())
                         .subscriptionStart(result.getSubscriptionDates().get("startDate"))
                         .subscriptionEnd(result.getSubscriptionDates().get("endDate"))

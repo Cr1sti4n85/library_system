@@ -22,12 +22,15 @@ public class StripeEventScheduler {
 
 
     @Scheduled(fixedDelay = 20000)
-    public void processPendingEvents() {
+    public void processEvents() {
         Pageable pageable = PageRequest.of(0, 10);
         List<StripeEvent> events = eventRepository
-                .findByStatusOrderByPaymentStatusAsc(EventProcessingStatus.PENDING, pageable);
+                .findByStatusOrderByPaymentStatus(pageable);
 
         for (StripeEvent event : events) {
+            if (event.getStatus() == EventProcessingStatus.FAILED && event.getRetryCount() >= 2) {
+                continue;
+            }
             try {
                 eventProcessor.processEvent(event.getStripeEventId());
             } catch (Exception ex) {
