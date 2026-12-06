@@ -103,8 +103,7 @@ public class StripeEventProcessor {
                                 "paidAt", event.getPaidAt(),
                                 "subscriptionId", event.getStripeSubscriptionId(),
                                 "invoiceId", event.getInvoiceId(),
-                                "status", "Pagado",
-                                "year", LocalDateTime.now().getYear()
+                                "status", "Pagado"
                         ));
             }
             case SUBSCRIPTION_FAILED -> {
@@ -134,8 +133,7 @@ public class StripeEventProcessor {
                                 "amount", subscription.getPrice(),
                                 "subscriptionId",  event.getStripeSubscriptionId(),
                                 "customerPortal", customerPortal,
-                                "paymentIntentDate", event.getPaidAt(),
-                                "year", LocalDateTime.now().getYear()));
+                                "paymentIntentDate", event.getPaidAt()));
 
             }
 
@@ -164,8 +162,7 @@ public class StripeEventProcessor {
                                     "paidAt", event.getPaidAt(),
                                     "paymentIntentId", event.getPaymentIntentId(),
                                     "status", "Pagado",
-                                    "reason", fine.getFineReason(),
-                                    "year", LocalDateTime.now().getYear()
+                                    "reason", fine.getFineReason()
                             ));
 
             }

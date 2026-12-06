@@ -113,8 +113,7 @@ public class AuthServiceImpl implements AuthService {
 
                     String resetLink = "%s/reset-token/%s".formatted(websiteUrl, temporaryToken);
                     emailService.sendEmailWithTemplate(EmailType.PASSWORD_RESET, email,
-                            Map.of("name", u.getFullName(), "resetLink", resetLink,
-                                    "year", LocalDateTime.now().getYear()));
+                            Map.of("name", u.getFullName(), "resetLink", resetLink));
 
                 });
 

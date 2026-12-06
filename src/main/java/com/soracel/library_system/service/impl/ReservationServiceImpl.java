@@ -183,8 +183,7 @@ public class ReservationServiceImpl implements ReservationService {
                             "name", firstReservationInQueue.getUser().getFullName(),
                             "bookTitle",  book.getTitle(),
                             "availableUntil", firstReservationInQueue.getAvailableUntil(),
-                            "link", "https://library-system.com.mx/reservaciones",
-                            "year", LocalDateTime.now().getYear()
+                            "link", "https://library-system.com.mx/reservaciones"
                             )
                     );
         }
