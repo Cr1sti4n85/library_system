@@ -1,6 +1,9 @@
 package com.soracel.library_system.service.impl;
 
+import com.soracel.library_system.domain.EmailStatus;
 import com.soracel.library_system.domain.EmailType;
+import com.soracel.library_system.model.EmailOutbox;
+import com.soracel.library_system.repository.EmailOutboxRepository;
 import com.soracel.library_system.service.EmailService;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
@@ -22,6 +25,7 @@ public class EmailServiceImpl implements EmailService {
 
     private final JavaMailSender javaMailSender;
     private final TemplateEngine  templateEngine;
+    private final EmailOutboxRepository  emailOutboxRepository;
 
     @Override
     public void sendEmail(String recipient, String subject, String body) {
@@ -73,5 +77,19 @@ public class EmailServiceImpl implements EmailService {
         }
         String htmlContent = templateEngine.process(template, ctx);
         sendEmail(recipient, subject, htmlContent);
+    }
+
+    @Override
+    public void registerEmailData(String recipient,
+                                  EmailType emailType,
+                                  Map<String, Object> payload) {
+
+        EmailOutbox emailOutbox = EmailOutbox.builder()
+                .recipient(recipient)
+                .emailType(emailType)
+                .payload(payload)
+                .build();
+        emailOutboxRepository.save(emailOutbox);
+
     }
 }
