@@ -1,5 +1,6 @@
 package com.soracel.library_system.service.impl;
 
+import com.soracel.library_system.common.formatter.DateTimeFormat;
 import com.soracel.library_system.common.pagination.PaginationUtil;
 import com.soracel.library_system.domain.BookLoanStatus;
 import com.soracel.library_system.domain.EmailType;
@@ -25,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -40,6 +42,7 @@ public class ReservationServiceImpl implements ReservationService {
     private final UserService  userService;
     private final BookRepository bookRepository;
     private final EmailService  emailService;
+    private final DateTimeFormat dateTimeFormatter;
 
     @Override
     public ReservationDTO createReservation(ReservationRequest request) {
@@ -166,7 +169,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    @TransactionalEventListener(phase = AFTER_COMMIT)
+    @Transactional
     public void makeReservationAvailable(Book book) {
         Reservation firstReservationInQueue = reservationRepository
                 .findByBookIdAndStatusOrderByQueuePositionAsc(book.getId(), ReservationStatus.PENDING)
@@ -177,15 +180,15 @@ public class ReservationServiceImpl implements ReservationService {
 
             String recipient = firstReservationInQueue.getUser().getEmail();
 
-            emailService.sendEmailWithTemplate(EmailType.RESERVATION_AVAILABLE,
-                    recipient,
-                    Map.of(
-                            "name", firstReservationInQueue.getUser().getFullName(),
-                            "bookTitle",  book.getTitle(),
-                            "availableUntil", firstReservationInQueue.getAvailableUntil(),
-                            "link", "https://library-system.com.mx/reservaciones"
-                            )
-                    );
+            String availableUntil = dateTimeFormatter
+                                    .formatDateTimeForUser(firstReservationInQueue.getAvailableUntil(),
+                                    firstReservationInQueue.getUser().getTimeZone());
+
+            emailService.registerEmailData(recipient, EmailType.RESERVATION_AVAILABLE, Map.of(
+                                                "name", firstReservationInQueue.getUser().getFullName(),
+                                                "bookTitle",  book.getTitle(),
+                                                "availableUntil", availableUntil,
+                                                "link", "https://library-system.com.mx/reservaciones"));
         }
 
     }

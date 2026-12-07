@@ -112,8 +112,11 @@ public class AuthServiceImpl implements AuthService {
                     passwordResetTokenRepository.save(resetToken);
 
                     String resetLink = "%s/reset-token/%s".formatted(websiteUrl, temporaryToken);
-                    emailService.sendEmailWithTemplate(EmailType.PASSWORD_RESET, email,
-                            Map.of("name", u.getFullName(), "resetLink", resetLink));
+
+                    emailService.registerEmailData(u.getEmail(),
+                            EmailType.PASSWORD_RESET,
+                            Map.of("name", u.getFullName(),
+                                    "resetLink", resetLink));
 
                 });
 

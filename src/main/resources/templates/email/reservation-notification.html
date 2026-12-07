@@ -187,11 +187,8 @@
 
             <div class="notice">
                 <strong>Importante:</strong>
-                <p>Debes confirmar la reserva antes del:
-                    <strong><span th:text="${#temporals.format(data.availableUntil, 'dd/MM/yyyy')}">30/11/2026</span>
-                        hasta las
-                        <span th:text="${#temporals.format(data.availableUntil, 'HH:mm')}">18:00</span>
-                    </strong>
+                <p>El plazo para confirmar la reserva es el siguiente:
+                    <strong><span th:text="${data.availableUntil}">30/11/2026 18:00</span></strong>
                 </p>
             </div>
 
