@@ -21,9 +21,7 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
-import java.time.format.DateTimeFormatter;
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -39,13 +37,21 @@ public class StripeEventProcessor {
     private final DateTimeFormat  dateTimeFormatter;
     @Value("${customerPortal}")
     private String customerPortal;
+    private static final List<Long> RETRY_DELAYS = List.of(120L, 600L);
 
     @Transactional(propagation = Propagation.REQUIRES_NEW)
-    public void markAsFailed(Long eventId, String message) {
-        StripeEvent event = eventRepository.findById(eventId).orElseThrow();
+    public void handleFailedEvent(Long eventId, String message) {
+        StripeEvent event = eventRepository.findById(eventId)
+                            .orElseThrow(()-> new NotFoundException("Id de evento no encontrado"));
+
+        if (event.getRetryCount() >= event.getMaxRetries()){
+            event.setStatus(EventProcessingStatus.FAILED);
+        } else {
+            long delay = RETRY_DELAYS.get(event.getRetryCount());
+            event.setRetryCount(event.getRetryCount()+1);
+            event.setNextAttempt(LocalDateTime.now().plusSeconds(delay));
+        }
         event.setErrorMessage(message);
-        event.setStatus(EventProcessingStatus.FAILED);
-        event.setRetryCount(event.getRetryCount() + 1);
     }
 
     @Transactional

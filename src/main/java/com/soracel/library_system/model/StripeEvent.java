@@ -57,5 +57,10 @@ public class StripeEvent {
     @Builder.Default
     private Integer retryCount = 0;
 
+    @Builder.Default
+    private Integer maxRetries = 2;
+
+    private LocalDateTime nextAttempt;
+
     private String errorMessage;
 }
