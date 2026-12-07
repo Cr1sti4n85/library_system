@@ -55,6 +55,8 @@ public class User {
 
     private LocalDateTime lastLogin;
 
+    private String timeZone;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST)
     private Set<Subscription> subscriptions = new HashSet<>();
 

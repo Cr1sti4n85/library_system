@@ -1,5 +1,6 @@
 package com.soracel.library_system.payments.events;
 
+import com.soracel.library_system.common.formatter.DateTimeFormat;
 import com.soracel.library_system.domain.*;
 import com.soracel.library_system.exception.NotFoundException;
 import com.soracel.library_system.model.Fine;
@@ -20,6 +21,9 @@ import org.springframework.transaction.annotation.Propagation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.Map;
 
 @Service
@@ -32,6 +36,7 @@ public class StripeEventProcessor {
     private final PaymentService paymentService;
     private final UserService userService;
     private final EmailService emailService;
+    private final DateTimeFormat  dateTimeFormatter;
     @Value("${customerPortal}")
     private String customerPortal;
 
@@ -93,12 +98,15 @@ public class StripeEventProcessor {
                         event.getPaymentStatus(),
                         event.getPaidAt());
 
+                String paidAt = dateTimeFormatter.formatDateTimeForUser(event.getPaidAt(),
+                        user.getTimeZone());
+
                 emailService.registerEmailData(user.getEmail(), EmailType.SUBSCRIPTION_SUCCEEDED,
                         Map.of(
                         "userName", user.getFullName(),
                         "subscriptionName", subscription.getPlanName(),
                         "amount", subscription.getPrice(),
-                        "paidAt", event.getPaidAt(),
+                        "paidAt", paidAt,
                         "subscriptionId", event.getStripeSubscriptionId(),
                         "invoiceId", event.getInvoiceId(),
                         "status", "Pagado"
@@ -124,15 +132,17 @@ public class StripeEventProcessor {
                         event.getPaidAt()
                     );
 
+                String intent = dateTimeFormatter.formatDateTimeForUser(event.getPaidAt(),
+                                                                        user.getTimeZone());
+
                 emailService.registerEmailData(user.getEmail(), EmailType.PAYMENT_FAILED,
                         Map.of(
                                 "userName", user.getFullName(),
                                 "subscriptionName", subscription.getPlanName(),
                                 "amount", subscription.getPrice(),
-                                "paidAt", event.getPaidAt(),
                                 "subscriptionId", event.getStripeSubscriptionId(),
                                 "customerPortal", customerPortal,
-                                "paymentIntentDate", event.getPaidAt()
+                                "paymentIntentDate", intent
                         ));
 
             }
@@ -153,11 +163,14 @@ public class StripeEventProcessor {
                             event.getPaymentStatus(),
                             event.getPaidAt());
 
+                    String paidAt = dateTimeFormatter.formatDateTimeForUser(event.getPaidAt(),
+                                                                            fine.getUser().getTimeZone());
+
                     emailService.registerEmailData(fine.getUser().getEmail(), EmailType.FINE_SUCCEEDED,
                             Map.of(
                                     "userName", fine.getUser().getFullName(),
                                     "amount", fine.getAmount(),
-                                    "paidAt", event.getPaidAt(),
+                                    "paidAt", paidAt,
                                     "paymentIntentId", event.getPaymentIntentId(),
                                     "status", "Pagado",
                                     "reason", fine.getFineReason()

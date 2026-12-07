@@ -225,7 +225,7 @@
                 <div class="detail-row">
                     <span class="detail-label">Fecha del pago:</span>
                     <span class="detail-value"
-                          th:text="${data.paidAt != null ? #temporals.format(data.paidAt, 'dd/MM/yyyy HH:mm') : 'No disponible'}">
+                          th:text="${data.paidAt != null ? data.paidAt : 'No disponible'}">
                         01/12/2026 18:00
                     </span>
                 </div>

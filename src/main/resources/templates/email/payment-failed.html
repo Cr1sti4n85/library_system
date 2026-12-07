@@ -249,7 +249,7 @@
                 <div class="detail-row">
                     <span class="detail-label">Fecha del pago:</span>
                     <span class="detail-value"
-                          th:text="${data.paymentIntentDate != null ? #temporals.format(data.paymentIntentDate, 'dd/MM/yyyy HH:mm') : 'No disponible'}">
+                          th:text="${data.paymentIntentDate != null ? data.paymentIntentDate : 'No disponible'}">
                         30/11/2026 18:00
                     </span>
                 </div>
