@@ -28,6 +28,7 @@ public class EmailOutbox {
     private String recipient;
 
     @Column(nullable = false)
+    @Enumerated(EnumType.STRING)
     private EmailType emailType;
 
     @JdbcTypeCode(SqlTypes.JSON)
@@ -42,6 +43,11 @@ public class EmailOutbox {
 
     @Builder.Default
     private int retryCount = 0;
+
+    @Builder.Default
+    private Integer maxRetries = 2;
+
+    private LocalDateTime nextAttemptAt;
 
     private String errorMessage;
 

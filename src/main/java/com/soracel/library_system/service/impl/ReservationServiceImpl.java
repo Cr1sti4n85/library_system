@@ -166,7 +166,7 @@ public class ReservationServiceImpl implements ReservationService {
         }
     }
 
-    @TransactionalEventListener(phase = AFTER_COMMIT)
+    @Transactional
     public void makeReservationAvailable(Book book) {
         Reservation firstReservationInQueue = reservationRepository
                 .findByBookIdAndStatusOrderByQueuePositionAsc(book.getId(), ReservationStatus.PENDING)
@@ -177,15 +177,11 @@ public class ReservationServiceImpl implements ReservationService {
 
             String recipient = firstReservationInQueue.getUser().getEmail();
 
-            emailService.sendEmailWithTemplate(EmailType.RESERVATION_AVAILABLE,
-                    recipient,
-                    Map.of(
-                            "name", firstReservationInQueue.getUser().getFullName(),
-                            "bookTitle",  book.getTitle(),
-                            "availableUntil", firstReservationInQueue.getAvailableUntil(),
-                            "link", "https://library-system.com.mx/reservaciones"
-                            )
-                    );
+            emailService.registerEmailData(recipient, EmailType.RESERVATION_AVAILABLE, Map.of(
+                                                "name", firstReservationInQueue.getUser().getFullName(),
+                                                "bookTitle",  book.getTitle(),
+                                                "availableUntil", firstReservationInQueue.getAvailableUntil(),
+                                                "link", "https://library-system.com.mx/reservaciones"));
         }
 
     }

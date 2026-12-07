@@ -1,7 +1,7 @@
 package com.soracel.library_system.service.impl;
 
-import com.soracel.library_system.domain.EmailStatus;
 import com.soracel.library_system.domain.EmailType;
+import com.soracel.library_system.exception.NotFoundException;
 import com.soracel.library_system.model.EmailOutbox;
 import com.soracel.library_system.repository.EmailOutboxRepository;
 import com.soracel.library_system.service.EmailService;
@@ -67,11 +67,11 @@ public class EmailServiceImpl implements EmailService {
                 template = "email/subscription-succeeded";
                 subject = "Pago de suscripción exitoso";
             }
-            default -> System.out.println("Error");
+            default -> throw new NotFoundException("El tipo de email es incorrecto: " +  emailType);
 
         }
-        String htmlContent = templateEngine.process(template, ctx);
         ctx.setVariable("data", data);
+        String htmlContent = templateEngine.process(template, ctx);
         sendEmail(recipient, subject, htmlContent);
     }
 
@@ -84,6 +84,7 @@ public class EmailServiceImpl implements EmailService {
                 .recipient(recipient)
                 .emailType(emailType)
                 .payload(payload)
+                .nextAttemptAt(LocalDateTime.now().plusSeconds(20))
                 .build();
         emailOutboxRepository.save(emailOutbox);
 
