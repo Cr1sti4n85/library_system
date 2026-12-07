@@ -12,13 +12,7 @@ import java.util.Optional;
 public interface StripeEventRepository extends JpaRepository<StripeEvent, Long> {
 
 
-    @Query("""
-    SELECT se FROM StripeEvent se
-    WHERE se.status = "PENDING"
-    OR se.status = "FAILED"
-    ORDER BY se.paymentStatus ASC
-    """)
-    List<StripeEvent> findByStatusOrderByPaymentStatus(Pageable pageable);
+    List<StripeEvent> findByStatusOrderByPaymentStatusAsc(EventProcessingStatus status ,Pageable pageable);
 
     Optional<StripeEvent> findByStripeEventId(String stripeEventId);
 }

@@ -21,21 +21,18 @@ public class StripeEventScheduler {
     private final StripeEventRepository eventRepository;
 
 
-    @Scheduled(fixedDelay = 20000)
+    @Scheduled(fixedDelay = 10000)
     public void processEvents() {
         Pageable pageable = PageRequest.of(0, 10);
         List<StripeEvent> events = eventRepository
-                .findByStatusOrderByPaymentStatus(pageable);
+                .findByStatusOrderByPaymentStatusAsc(EventProcessingStatus.PENDING, pageable);
 
         for (StripeEvent event : events) {
-            if (event.getStatus() == EventProcessingStatus.FAILED && event.getRetryCount() >= 2) {
-                continue;
-            }
             try {
                 eventProcessor.processEvent(event.getStripeEventId());
             } catch (Exception ex) {
                 log.error("Error procesando evento {}", event.getId(), ex);
-                eventProcessor.markAsFailed(event.getId(), ex.getMessage());
+                eventProcessor.handleFailedEvent(event.getId(), ex.getMessage());
             }
         }
     }

@@ -44,8 +44,8 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendEmailWithTemplate(EmailType emailType, String recipient, Map<String, Object> data) {
         Context ctx = new Context();
-        String template = null;
-        String subject = null;
+        String template;
+        String subject;
         switch (emailType) {
             case PASSWORD_RESET -> {
                 template = "email/reset-pass-notification";
