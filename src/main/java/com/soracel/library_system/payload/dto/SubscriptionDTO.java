@@ -31,8 +31,8 @@ public class SubscriptionDTO {
     private String planCode;
     private BigDecimal price;
     private String currency;
-    private LocalDate  startDate;
-    private LocalDate endDate;
+    private LocalDateTime  startDate;
+    private LocalDateTime endDate;
     private Boolean isActive;
     private Integer maxBooksAllowed;
     private Integer maxDaysPerBook;

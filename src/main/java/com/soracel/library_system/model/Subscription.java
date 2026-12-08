@@ -58,9 +58,9 @@ public class Subscription {
     @Column(nullable = false)
     private Integer maxDaysPerBook;
 
-    private LocalDate startDate;
+    private LocalDateTime startDate;
 
-    private LocalDate endDate;
+    private LocalDateTime endDate;
 
     @Column(nullable = false)
     @Builder.Default
@@ -80,18 +80,18 @@ public class Subscription {
     public Boolean isValid() {
         if (!isActive) return false;
 
-        LocalDate today =  LocalDate.now();
+        LocalDateTime today =  LocalDateTime.now();
 
         return !today.isBefore(this.startDate) && !today.isAfter(this.endDate);
     }
 
     public Boolean isExpired(){
-        return LocalDate.now().isAfter(this.endDate);
+        return LocalDateTime.now().isAfter(this.endDate);
     }
 
     public long getDaysRemaining(){
         if (isExpired()) return 0;
-        return ChronoUnit.DAYS.between(LocalDate.now(), this.endDate);
+        return ChronoUnit.DAYS.between(LocalDateTime.now(), this.endDate);
     }
 
 
