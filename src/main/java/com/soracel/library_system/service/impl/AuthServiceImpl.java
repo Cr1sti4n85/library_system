@@ -23,9 +23,9 @@ import com.soracel.library_system.service.ResetTokenService;
 import com.soracel.library_system.utils.TokenGenerationUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -43,6 +43,7 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil  jwtUtil;
     private final CustomUserServiceImpl customUserService;
+    private final AuthenticationManager  authenticationManager;
     private final PasswordResetTokenRepository  passwordResetTokenRepository;
     private final AccountActivationTokenRepository activationTokenRepository;
     private final EmailService emailService;
@@ -88,9 +89,8 @@ public class AuthServiceImpl implements AuthService {
         if (!user.isActive()) {
             throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
         }
-        Authentication authentication = authenticate(username, password);
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-        String token = jwtUtil.generateToken(authentication);
+        authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+        String token = jwtUtil.generateToken(user);
 
         //update last login
         user.setLastLogin(LocalDateTime.now());

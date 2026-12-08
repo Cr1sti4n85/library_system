@@ -1,5 +1,6 @@
 package com.soracel.library_system.configurations;
 
+import com.soracel.library_system.model.User;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
@@ -8,12 +9,10 @@ import jakarta.annotation.PostConstruct;
 import lombok.Getter;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
-import javax.crypto.spec.SecretKeySpec;
 import java.nio.charset.StandardCharsets;
 import java.util.Collection;
 import java.util.Date;
@@ -37,23 +36,14 @@ public class JwtUtil {
     }
 
 
-    public String generateToken(Authentication authentication){
-        Collection<? extends GrantedAuthority> authorities = authentication.getAuthorities();
-        String roles = populateAuthorities(authorities);
+    public String generateToken(User user){
         return Jwts.builder()
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + 86_400_000))
-                .claim("authorities", roles)
-                .claim("email", authentication.getName())
+                .claim("authorities", user.getRole())
+                .claim("email", user.getEmail())
                 .signWith(key)
                 .compact();
-    }
-
-    public String getEmailFromToken(String token) {
-        token = token.substring(7);
-        Claims claims = Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
-        return claims.get("email", String.class);
-
     }
 
     public Claims parseToken(String token){
