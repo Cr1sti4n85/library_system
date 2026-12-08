@@ -22,6 +22,7 @@ import java.util.Collections;
 public class CustomUserServiceImpl implements UserDetailsService {
     private final UserRepository userRepository;
     @Override
+    @NonNull
     public UserDetails loadUserByUsername(@NonNull String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new InvalidCredentialsException("Las credenciales de acceso no son válidas"));

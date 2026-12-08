@@ -21,6 +21,8 @@ import com.soracel.library_system.service.AuthService;
 import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.ResetTokenService;
 import com.soracel.library_system.utils.TokenGenerationUtil;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -51,6 +53,8 @@ public class AuthServiceImpl implements AuthService {
     private final ActivationTokenService  activationTokenService;
     @Value("${websiteUrl}")
     private String websiteUrl;
+    private static final int COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC = 300;
+    private static final int COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC = 86400;
 
     @Transactional
     public AuthResponse signup(UserDTO request) {
@@ -80,7 +84,7 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
-    public AuthResponse login(String username, String password) {
+    public AuthResponse login(String username, String password, HttpServletResponse response) {
 
         User user = userRepository
                 .findByEmail(username)
@@ -90,18 +94,42 @@ public class AuthServiceImpl implements AuthService {
             throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
         }
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-        String token = jwtUtil.generateToken(user);
+        String accessToken = jwtUtil.generateAccessToken(user);
+        String refreshToken = jwtUtil.generateRefreshToken(user);
 
         //update last login
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
 
+        createAccessCookie(response, refreshToken);
+        createRefreshCookie(response, accessToken);
+
         return AuthResponse.builder()
                 .title("Inicio de sesión exitoso")
                 .message("Bienvenido " + username)
-                .jwt(token)
+//                .jwt(token)
                 .user(UserMapper.toDTO(user))
                 .build();
+    }
+
+    private void createAccessCookie(HttpServletResponse response, String token){
+        createCookie(response, token, "access-token",
+                    COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC, "/");
+    }
+    private void createRefreshCookie(HttpServletResponse response, String token){
+        createCookie(response, token, "refresh-token",
+                    COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC, "api/auth/refresh");
+
+    }
+
+    private static void createCookie(HttpServletResponse response, String token, String cookieName,
+                                     int maxAge, String path) {
+        var cookie = new Cookie(cookieName, token);
+        cookie.setHttpOnly(true);
+        cookie.setPath(path);
+        cookie.setMaxAge(maxAge);
+//      cookie.setSecure(true);
+        response.addCookie(cookie);
     }
 
     private Authentication authenticate(String username, String password) {

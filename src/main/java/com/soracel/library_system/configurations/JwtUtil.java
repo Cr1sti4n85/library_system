@@ -30,16 +30,28 @@ public class JwtUtil {
 
     private SecretKey key;
 
+    private static final long REFRESH_EXPIRATION_TIME_IN_MILLISEC = 1000L * 60L * 60L * 24L; // expires in 1 day
+    private static final long ACCESS_EXPIRATION_TIME_IN_MILLISEC = 300000L; // expires in 5 min
+
     @PostConstruct
     private void init() {
         key = Keys.hmacShaKeyFor(SECRET_KEY.getBytes(StandardCharsets.UTF_8));
     }
 
 
-    public String generateToken(User user){
+    public String generateAccessToken(User user){
+        return generateToken(user, ACCESS_EXPIRATION_TIME_IN_MILLISEC);
+    }
+
+    public String generateRefreshToken(User user){
+
+        return generateToken(user, REFRESH_EXPIRATION_TIME_IN_MILLISEC);
+    }
+
+    public String generateToken(User user, long expiration){
         return Jwts.builder()
                 .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + 86_400_000))
+                .expiration(new Date(System.currentTimeMillis() + expiration))
                 .claim("authorities", user.getRole())
                 .claim("email", user.getEmail())
                 .signWith(key)
