@@ -188,4 +188,29 @@ public class AuthServiceImpl implements AuthService {
         passwordResetTokenRepository.delete(foundResetToken);
 
     }
+
+    @Override
+    public ApiResponse requestActivationLink(String email) {
+        User user =  userRepository.findByEmail(email)
+                .orElseThrow(() -> new InvalidEmailException("El email no está asociado a una cuenta en el sistema"));
+        //remove previous token
+        activationTokenRepository.findByUserId(user.getId()).ifPresent(activationTokenRepository::delete);
+
+        String temporaryToken = TokenGenerationUtil.generateRawToken();
+        String tokenHash = TokenGenerationUtil.hashToken(temporaryToken);
+        AccountActivationToken activationToken = AccountActivationToken
+                .builder()
+                .tokenHash(tokenHash)
+                .user(user)
+                .build();
+        activationTokenRepository.save(activationToken);
+        emailService.registerEmailData(email, EmailType.ACCOUNT_ACTIVATION, Map.of(
+                "name", user.getFullName(),
+                "activationLink", websiteUrl + "/activate-user/" + temporaryToken
+        ));
+        return ApiResponse.builder()
+                .message("Se ha enviado un correo para realizar el proceso de activación")
+                .status(true)
+                .build();
+    }
 }

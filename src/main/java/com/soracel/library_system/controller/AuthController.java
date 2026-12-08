@@ -1,6 +1,7 @@
 package com.soracel.library_system.controller;
 
 import com.soracel.library_system.payload.dto.UserDTO;
+import com.soracel.library_system.payload.request.ActivationRequest;
 import com.soracel.library_system.payload.request.ForgotPasswordRequest;
 import com.soracel.library_system.payload.request.LoginRequest;
 import com.soracel.library_system.payload.request.ResetPasswordRequest;
@@ -29,6 +30,12 @@ public class AuthController {
     @PutMapping("/account/{token}")
     public ResponseEntity<ApiResponse> activateAccount(@PathVariable String token){
         ApiResponse resp = authService.activateAccount(token);
+        return ResponseEntity.status(HttpStatus.OK).body(resp);
+    }
+
+    @PostMapping("/account")
+    public ResponseEntity<ApiResponse> requestActivation(@Valid @RequestBody ActivationRequest request){
+        ApiResponse resp = authService.requestActivationLink(request.getEmail());
         return ResponseEntity.status(HttpStatus.OK).body(resp);
     }
 
