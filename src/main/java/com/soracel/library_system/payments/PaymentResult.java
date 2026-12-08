@@ -23,5 +23,5 @@ public class PaymentResult {
     private String invoiceId;
     private LocalDateTime paidAt;
     private String subscriptionId;
-    private Map<String, LocalDate> subscriptionDates;
+    private Map<String, LocalDateTime> subscriptionDates;
 }

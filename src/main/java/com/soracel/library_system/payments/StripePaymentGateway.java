@@ -228,15 +228,15 @@ public class StripePaymentGateway implements PaymentGateway {
         return invoice.getParent().getSubscriptionDetails().getSubscription();
     }
 
-    private Map<String, LocalDate> extractSubscriptionDates(Event event) {
+    private Map<String, LocalDateTime> extractSubscriptionDates(Event event) {
         Invoice session = deserializeStripeObject(event, Invoice.class);
         return session.getLines().getData()
                 .stream()
                 .map(item -> Map.of(
                         "startDate", Instant.ofEpochSecond(item.getPeriod()
-                                .getStart()).atZone(ZoneOffset.UTC).toLocalDate(),
+                                .getStart()).atZone(ZoneOffset.UTC).toLocalDateTime(),
                         "endDate", Instant.ofEpochSecond(item.getPeriod()
-                                .getEnd()).atZone(ZoneOffset.UTC).toLocalDate())).
+                                .getEnd()).atZone(ZoneOffset.UTC).toLocalDateTime())).
                 findFirst().orElse(null);
     }
 

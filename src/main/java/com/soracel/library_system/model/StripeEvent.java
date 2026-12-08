@@ -44,9 +44,9 @@ public class StripeEvent {
 
     private String stripeSubscriptionId;
 
-    private LocalDate subscriptionStart;
+    private LocalDateTime subscriptionStart;
 
-    private  LocalDate subscriptionEnd;
+    private  LocalDateTime subscriptionEnd;
 
     private LocalDateTime paidAt;
 
