@@ -21,6 +21,7 @@ import com.soracel.library_system.service.AuthService;
 import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.ResetTokenService;
 import com.soracel.library_system.utils.TokenGenerationUtil;
+import io.jsonwebtoken.Claims;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
@@ -101,8 +102,8 @@ public class AuthServiceImpl implements AuthService {
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
 
-        createAccessCookie(response, refreshToken);
-        createRefreshCookie(response, accessToken);
+        createAccessCookie(response, accessToken);
+        createRefreshCookie(response, refreshToken);
 
         return AuthResponse.builder()
                 .title("Inicio de sesión exitoso")
@@ -224,4 +225,19 @@ public class AuthServiceImpl implements AuthService {
                 .status(true)
                 .build();
     }
+
+    @Override
+    public void refreshToken(String token, HttpServletResponse response) {
+        Claims claims = jwtUtil.parseToken(token);
+        if (claims == null || jwtUtil.isExpired(claims)){
+            throw new ExpiredTokenException("El token no es válido");
+        }
+        String email = claims.get("email", String.class);
+
+        User user = userRepository.findByEmail(email).orElseThrow();
+
+        String accessToken = jwtUtil.generateAccessToken(user);
+        createAccessCookie(response, accessToken);
+    }
+
 }

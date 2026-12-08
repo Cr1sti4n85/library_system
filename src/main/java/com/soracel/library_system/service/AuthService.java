@@ -16,4 +16,6 @@ public interface AuthService {
     void resetPassword(String token, String newPassword);
 
     ApiResponse requestActivationLink(String email);
+
+    void refreshToken(String token, HttpServletResponse response);
 }

@@ -66,4 +66,12 @@ public class AuthController {
                 .build();
         return ResponseEntity.status(HttpStatus.OK).body(resp);
     }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<Void> refresh(
+            @CookieValue("refresh-token") String refreshToken, HttpServletResponse response){
+
+        authService.refreshToken(refreshToken, response);
+        return ResponseEntity.ok().build();
+    }
 }
