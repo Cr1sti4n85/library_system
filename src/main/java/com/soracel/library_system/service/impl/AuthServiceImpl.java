@@ -16,8 +16,10 @@ import com.soracel.library_system.payload.response.AuthResponse;
 import com.soracel.library_system.repository.AccountActivationTokenRepository;
 import com.soracel.library_system.repository.PasswordResetTokenRepository;
 import com.soracel.library_system.repository.UserRepository;
+import com.soracel.library_system.service.ActivationTokenService;
 import com.soracel.library_system.service.AuthService;
 import com.soracel.library_system.service.EmailService;
+import com.soracel.library_system.service.ResetTokenService;
 import com.soracel.library_system.utils.TokenGenerationUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -44,6 +46,8 @@ public class AuthServiceImpl implements AuthService {
     private final PasswordResetTokenRepository  passwordResetTokenRepository;
     private final AccountActivationTokenRepository activationTokenRepository;
     private final EmailService emailService;
+    private final ResetTokenService  resetTokenService;
+    private final ActivationTokenService  activationTokenService;
     @Value("${websiteUrl}")
     private String websiteUrl;
 
@@ -61,17 +65,11 @@ public class AuthServiceImpl implements AuthService {
         User newUser = UserMapper.toEntity(request);
         User savedUser = userRepository.save(newUser);
 
-        String temporaryToken = TokenGenerationUtil.generateRawToken();
-        String tokenHash = TokenGenerationUtil.hashToken(temporaryToken);
-        AccountActivationToken activationToken = AccountActivationToken
-                .builder()
-                .tokenHash(tokenHash)
-                .user(savedUser)
-                .build();
-        activationTokenRepository.save(activationToken);
+        String token = activationTokenService.createToken(savedUser);
+
         emailService.registerEmailData(request.getEmail(), EmailType.ACCOUNT_ACTIVATION, Map.of(
                 "name", savedUser.getFullName(),
-                "activationLink", websiteUrl + "/activate-user/" + temporaryToken
+                "activationLink", websiteUrl + "/activate-user/" + token
         ));
 
         return  AuthResponse.builder()
@@ -148,17 +146,10 @@ public class AuthServiceImpl implements AuthService {
         userRepository.findByEmail(email)
                 .ifPresent(u -> {
                     passwordResetTokenRepository.deleteByUserId(u.getId());
-                    String temporaryToken = TokenGenerationUtil.generateRawToken();
-                    String tokenHash = TokenGenerationUtil.hashToken(temporaryToken);
 
-                    PasswordResetToken resetToken = PasswordResetToken.builder()
-                            .tokenHash(tokenHash)
-                            .user(u)
-                            .expiryDate(LocalDateTime.now().plusMinutes(10))
-                            .build();
-                    passwordResetTokenRepository.save(resetToken);
+                    String token = resetTokenService.createToken(u);
 
-                    String resetLink = "%s/reset-token/%s".formatted(websiteUrl, temporaryToken);
+                    String resetLink = "%s/reset-token/%s".formatted(websiteUrl, token);
 
                     emailService.registerEmailData(u.getEmail(),
                             EmailType.PASSWORD_RESET,
@@ -189,24 +180,16 @@ public class AuthServiceImpl implements AuthService {
 
     }
 
-    @Override
+    @Transactional
     public ApiResponse requestActivationLink(String email) {
         User user =  userRepository.findByEmail(email)
                 .orElseThrow(() -> new InvalidEmailException("El email no está asociado a una cuenta en el sistema"));
-        //remove previous token
-        activationTokenRepository.findByUserId(user.getId()).ifPresent(activationTokenRepository::delete);
-
-        String temporaryToken = TokenGenerationUtil.generateRawToken();
-        String tokenHash = TokenGenerationUtil.hashToken(temporaryToken);
-        AccountActivationToken activationToken = AccountActivationToken
-                .builder()
-                .tokenHash(tokenHash)
-                .user(user)
-                .build();
-        activationTokenRepository.save(activationToken);
+        activationTokenRepository.deleteByUserId(user.getId());
+        activationTokenRepository.flush();
+        String token = activationTokenService.createToken(user);
         emailService.registerEmailData(email, EmailType.ACCOUNT_ACTIVATION, Map.of(
                 "name", user.getFullName(),
-                "activationLink", websiteUrl + "/activate-user/" + temporaryToken
+                "activationLink", websiteUrl + "/activate-user/" + token
         ));
         return ApiResponse.builder()
                 .message("Se ha enviado un correo para realizar el proceso de activación")

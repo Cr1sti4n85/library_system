@@ -27,7 +27,8 @@ public class PasswordResetToken {
     private User user;
 
     @Column(nullable = false)
-    private LocalDateTime expiryDate;
+    @Builder.Default
+    private LocalDateTime expiryDate = LocalDateTime.now().plusMinutes(10);
 
     public Boolean isTokenExpired() {
         return expiryDate.isBefore(LocalDateTime.now());
