@@ -55,6 +55,9 @@ public class User {
 
     private LocalDateTime lastLogin;
 
+    @Builder.Default
+    private boolean isActive = false;
+
     private String timeZone;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.PERSIST)

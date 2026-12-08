@@ -47,6 +47,10 @@ public class EmailServiceImpl implements EmailService {
         String template;
         String subject;
         switch (emailType) {
+            case ACCOUNT_ACTIVATION -> {
+                template = "email/account-activation";
+                subject = "Activa tu cuenta";
+            }
             case PASSWORD_RESET -> {
                 template = "email/reset-pass-notification";
                 subject = "Restablecimiento de contraseña";

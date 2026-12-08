@@ -13,7 +13,7 @@ import java.util.HexFormat;
 
 @Component
 @RequiredArgsConstructor
-public final class PasswordResetTokenUtil {
+public final class TokenGenerationUtil {
 
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
     private static final Base64.Encoder BASE64_URL_ENCODER = Base64.getUrlEncoder().withoutPadding();

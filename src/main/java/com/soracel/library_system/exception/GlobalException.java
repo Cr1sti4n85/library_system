@@ -50,6 +50,13 @@ public class GlobalException {
         );
     }
 
+    @ExceptionHandler(InactiveAccountException.class)
+    public ResponseEntity<ApiResponse> handleInactiveAccountException(InactiveAccountException ex) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
+                new ApiResponse(ex.getMessage(), false)
+        );
+    }
+
     @ExceptionHandler(InvalidCredentialsException.class)
     public ResponseEntity<ApiResponse> handleInvalidCredentialsException(InvalidCredentialsException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
