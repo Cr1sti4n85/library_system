@@ -8,6 +8,7 @@ import com.soracel.library_system.payload.request.ResetPasswordRequest;
 import com.soracel.library_system.payload.response.ApiResponse;
 import com.soracel.library_system.payload.response.AuthResponse;
 import com.soracel.library_system.service.AuthService;
+import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -40,8 +41,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request){
-        AuthResponse authResponse = authService.login(request.getEmail(), request.getPassword());
+    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
+        AuthResponse authResponse = authService.login(request.getEmail(), request.getPassword(), response);
         return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
     }
 
@@ -64,5 +65,13 @@ public class AuthController {
                 .status(true)
                 .build();
         return ResponseEntity.status(HttpStatus.OK).body(resp);
+    }
+
+    @PostMapping("/refresh")
+    public ResponseEntity<Void> refresh(
+            @CookieValue("refresh-token") String refreshToken, HttpServletResponse response){
+
+        authService.refreshToken(refreshToken, response);
+        return ResponseEntity.ok().build();
     }
 }
