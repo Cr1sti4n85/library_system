@@ -26,9 +26,9 @@ public class SubscriptionController {
         return ResponseEntity.status(HttpStatus.CREATED).body(session);
     }
 
-    @GetMapping("/{userId}")
-    public ResponseEntity<SubscriptionDTO> getUsersActiveSubscription(@PathVariable Long userId) {
-        SubscriptionDTO dto = subscriptionService.getUsersActiveSubscription(userId);
+    @GetMapping("/users/{userId}")
+    public ResponseEntity<SubscriptionDTO> getUsersLatestSubscription(@PathVariable Long userId) {
+        SubscriptionDTO dto = subscriptionService.getUserLatestSubscription(userId);
         return ResponseEntity.status(HttpStatus.OK).body(dto);
     }
 

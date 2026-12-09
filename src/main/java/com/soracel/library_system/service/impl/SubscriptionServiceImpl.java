@@ -64,10 +64,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public SubscriptionDTO getUsersActiveSubscription(Long userId) {
+    public SubscriptionDTO getUserLatestSubscription(Long userId) {
         Subscription subscription = subscriptionRepository
-                .findActiveSubscriptionByUserId(userId, LocalDate.now())
-                .orElseThrow(() -> new NotFoundException("El usuario actual no tiene subscripciones activas"));
+                .findByUserId(userId)
+                .orElseThrow(() -> new NotFoundException("El usuario actual no tiene subscripciones."));
         return SubscriptionMapper.toDTO(subscription);
     }
 

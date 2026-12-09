@@ -14,7 +14,7 @@ public interface SubscriptionService {
 
     CheckoutSession subscribe(SubscriptionDTO subscriptionDTO);
 
-    SubscriptionDTO getUsersActiveSubscription(Long userId);
+    SubscriptionDTO getUserLatestSubscription(Long userId);
 
     SubscriptionDTO cancelSubscription(Long subscriptionId, String reason);
 

@@ -16,14 +16,11 @@ public interface SubscriptionRepository extends JpaRepository<Subscription, Long
             """
     SELECT s FROM Subscription s
     WHERE s.user.id = :userId
-    AND s.isActive = true
-    AND s.startDate <= :today
-    AND s.endDate >= :today
+    ORDER BY s.createdAt DESC
+    LIMIT 1
     """
     )
-    Optional<Subscription> findActiveSubscriptionByUserId(
-            @Param("userId") Long userId,
-            @Param("today")LocalDate today);
+    Optional<Subscription> findByUserId(@Param("userId") Long userId);
 
     @Query(
             """

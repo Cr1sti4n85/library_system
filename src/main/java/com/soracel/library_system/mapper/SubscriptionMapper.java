@@ -24,6 +24,8 @@ public class SubscriptionMapper {
                 .currency(subscription.getPlan().getCurrency())
                 .startDate(subscription.getStartDate())
                 .endDate(subscription.getEndDate())
+                .planDescription(subscription.getPlan().getDescription())
+                .status(subscription.getStatus())
                 .isActive(subscription.getIsActive())
                 .maxBooksAllowed(subscription.getMaxBooksAllowed())
                 .maxDaysPerBook(subscription.getMaxDaysPerBook())
