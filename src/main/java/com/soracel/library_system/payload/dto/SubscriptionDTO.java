@@ -1,5 +1,6 @@
 package com.soracel.library_system.payload.dto;
 
+import com.soracel.library_system.domain.SubscriptionStatus;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -7,7 +8,6 @@ import lombok.Builder;
 import lombok.Data;
 
 import java.math.BigDecimal;
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Data
@@ -33,6 +33,8 @@ public class SubscriptionDTO {
     private String currency;
     private LocalDateTime  startDate;
     private LocalDateTime endDate;
+    private String planDescription;
+    private SubscriptionStatus status;
     private Boolean isActive;
     private Integer maxBooksAllowed;
     private Integer maxDaysPerBook;
