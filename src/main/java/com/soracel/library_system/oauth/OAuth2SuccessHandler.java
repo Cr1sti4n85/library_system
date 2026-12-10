@@ -1,10 +1,10 @@
 package com.soracel.library_system.oauth;
 
+import com.soracel.library_system.common.cookies.CookieGenerator;
 import com.soracel.library_system.configurations.JwtUtil;
 import com.soracel.library_system.domain.AuthProvider;
 import com.soracel.library_system.model.User;
 import com.soracel.library_system.repository.UserRepository;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
@@ -23,8 +23,6 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
     private final UserRepository userRepository;
     private final JwtUtil  jwtUtil;
-    private static final int COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC = 300;
-    private static final int COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC = 86400;
 
     @Override
     public void onAuthenticationSuccess(@NonNull HttpServletRequest request,
@@ -41,8 +39,8 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
             String accessToken = jwtUtil.generateAccessToken(user);
             String refreshToken = jwtUtil.generateRefreshToken(user);
-            createAccessCookie(response, accessToken);
-            createRefreshCookie(response, refreshToken);
+            CookieGenerator.createAccessCookie(response, accessToken);
+            CookieGenerator.createRefreshCookie(response, refreshToken);
 
 
             // invalidate session
@@ -53,23 +51,4 @@ public class OAuth2SuccessHandler implements AuthenticationSuccessHandler {
 
     }
 
-    private void createAccessCookie(HttpServletResponse response, String token){
-        createCookie(response, token, "access-token",
-                COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC, "/");
-    }
-    private void createRefreshCookie(HttpServletResponse response, String token){
-        createCookie(response, token, "refresh-token",
-                COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC, "api/auth/refresh");
-
-    }
-
-    private static void createCookie(HttpServletResponse response, String token, String cookieName,
-                                     int maxAge, String path) {
-        var cookie = new Cookie(cookieName, token);
-        cookie.setHttpOnly(true);
-        cookie.setPath(path);
-        cookie.setMaxAge(maxAge);
-//      cookie.setSecure(true);
-        response.addCookie(cookie);
-    }
 }
