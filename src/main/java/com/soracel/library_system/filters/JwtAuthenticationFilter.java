@@ -62,12 +62,12 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
         }
 
         String email = claims.get("email", String.class);
-        String authorities = claims.get("authorities", String.class);
 
         UserDetails userDetails = customUserService.loadUserByUsername(email);
-        List<GrantedAuthority> authoritiesList = AuthorityUtils
-                .commaSeparatedStringToAuthorityList(authorities);
-        Authentication auth =  new UsernamePasswordAuthenticationToken(userDetails, null, authoritiesList);
+
+        Authentication auth =  new UsernamePasswordAuthenticationToken(userDetails,
+                                                            null,
+                                                                        userDetails.getAuthorities());
 
         SecurityContextHolder.getContext().setAuthentication(auth);
 

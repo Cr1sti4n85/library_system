@@ -1,5 +1,6 @@
 package com.soracel.library_system.payload.dto;
 
+import com.soracel.library_system.domain.AuthProvider;
 import com.soracel.library_system.domain.UserRole;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotNull;
@@ -23,6 +24,6 @@ public class UserDTO {
     private String fullName;
     private UserRole role;
     private String username;
-
+    private AuthProvider authProvider;
     private LocalDateTime lastLogin;
 }

@@ -23,16 +23,11 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.event.TransactionalEventListener;
 
 import java.time.LocalDateTime;
-import java.time.format.DateTimeFormatter;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-
-import static org.springframework.transaction.event.TransactionPhase.AFTER_COMMIT;
 
 @Service
 @RequiredArgsConstructor
@@ -124,7 +119,7 @@ public class ReservationServiceImpl implements ReservationService {
         //verify user owns the reservation
         User user = userService.getCurrentUserEntity();
         if(!reservation.getUser().getId().equals(user.getId())
-                && user.getRole() != UserRole.ROLE_ADMIN){
+                && user.getRole() != UserRole.ADMIN){
             throw new ForbiddenUserException("No tienes permiso para cancelar esta reservación.");
         }
 

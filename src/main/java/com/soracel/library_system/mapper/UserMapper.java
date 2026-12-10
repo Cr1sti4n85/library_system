@@ -18,6 +18,7 @@ public class UserMapper {
                 .email(user.getEmail())
                 .fullName(user.getFullName())
                 .phone(user.getPhone())
+                .authProvider(user.getAuthProvider())
                 .lastLogin(user.getLastLogin())
                 .role(user.getRole())
                 .build();

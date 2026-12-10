@@ -27,7 +27,7 @@ public class CustomUserServiceImpl implements UserDetailsService {
         User user = userRepository.findByEmail(email)
                 .orElseThrow(() -> new InvalidCredentialsException("Las credenciales de acceso no son válidas"));
 
-        GrantedAuthority grantedAuthority = new SimpleGrantedAuthority(user.getRole().toString());
+        GrantedAuthority grantedAuthority = new SimpleGrantedAuthority("ROLE_" + user.getRole());
 
         Collection<? extends GrantedAuthority>  authorities = Collections.singletonList(grantedAuthority);
 

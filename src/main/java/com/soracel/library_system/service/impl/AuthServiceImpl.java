@@ -52,8 +52,8 @@ public class AuthServiceImpl implements AuthService {
     private final EmailService emailService;
     private final ResetTokenService  resetTokenService;
     private final ActivationTokenService  activationTokenService;
-    @Value("${websiteUrl}")
-    private String websiteUrl;
+    @Value("${baseUrl}")
+    private String baseUrl;
     private static final int COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC = 300;
     private static final int COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC = 86400;
 
@@ -75,7 +75,7 @@ public class AuthServiceImpl implements AuthService {
 
         emailService.registerEmailData(request.getEmail(), EmailType.ACCOUNT_ACTIVATION, Map.of(
                 "name", savedUser.getFullName(),
-                "activationLink", websiteUrl + "/activate-user/" + token
+                "activationLink", baseUrl + "/activate-user/" + token
         ));
 
         return  AuthResponse.builder()
@@ -178,7 +178,7 @@ public class AuthServiceImpl implements AuthService {
 
                     String token = resetTokenService.createToken(u);
 
-                    String resetLink = "%s/reset-token/%s".formatted(websiteUrl, token);
+                    String resetLink = "%s/reset-token/%s".formatted(baseUrl, token);
 
                     emailService.registerEmailData(u.getEmail(),
                             EmailType.PASSWORD_RESET,
@@ -218,7 +218,7 @@ public class AuthServiceImpl implements AuthService {
         String token = activationTokenService.createToken(user);
         emailService.registerEmailData(email, EmailType.ACCOUNT_ACTIVATION, Map.of(
                 "name", user.getFullName(),
-                "activationLink", websiteUrl + "/activate-user/" + token
+                "activationLink", baseUrl + "/activate-user/" + token
         ));
         return ApiResponse.builder()
                 .message("Se ha enviado un correo para realizar el proceso de activación")

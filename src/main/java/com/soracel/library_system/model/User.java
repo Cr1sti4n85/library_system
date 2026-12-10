@@ -36,14 +36,13 @@ public class User {
     @Column(unique = true)
     private String customerId;
 
-    @Column(nullable = false)
     private String password;
 
     private String phone;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
-    private UserRole role =  UserRole.ROLE_USER;
+    private UserRole role =  UserRole.USER;
 
     @Builder.Default
     @Enumerated(EnumType.STRING)
@@ -83,4 +82,10 @@ public class User {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    public static User createFromOAuth(String email, String name, AuthProvider provider) {
+        return User.builder()
+                .email(email)
+                .authProvider(provider)
+                .fullName(name).build();
+    }
 }
