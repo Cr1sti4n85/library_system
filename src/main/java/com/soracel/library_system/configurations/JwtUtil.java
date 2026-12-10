@@ -52,7 +52,7 @@ public class JwtUtil {
         return Jwts.builder()
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
-                .claim("authorities", user.getRole())
+//                .claim("authorities", user.getRole())
                 .claim("email", user.getEmail())
                 .signWith(key)
                 .compact();

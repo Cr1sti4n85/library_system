@@ -34,8 +34,8 @@ public class StripePaymentGateway implements PaymentGateway {
     @Value("${stripe.webhook-secret}")
     private String webhookSecretKey;
 
-    @Value("${websiteUrl}")
-    private String websiteUrl;
+    @Value("${baseUrl}")
+    private String baseUrl;
 
     @Override
     public CheckoutSession createSubscriptionCheckoutSession(Long userId, Long subscriptionId, String priceId) {
@@ -43,8 +43,8 @@ public class StripePaymentGateway implements PaymentGateway {
 
         SessionCreateParams params = new SessionCreateParams.Builder()
                 .setUiMode(SessionCreateParams.UiMode.HOSTED_PAGE)
-                .setSuccessUrl(websiteUrl + "/success?session_id={CHECKOUT_SESSION_ID}")
-                .setCancelUrl(websiteUrl + "/cancel?session_id={CHECKOUT_SESSION_ID}")
+                .setSuccessUrl(baseUrl + "/success?session_id={CHECKOUT_SESSION_ID}")
+                .setCancelUrl(baseUrl + "/cancel?session_id={CHECKOUT_SESSION_ID}")
                 .setMode(SessionCreateParams.Mode.SUBSCRIPTION)
                 .setSubscriptionData(SessionCreateParams.SubscriptionData.builder()
                         .putMetadata("subscriptionId", String.valueOf(subscriptionId))
@@ -81,8 +81,8 @@ public class StripePaymentGateway implements PaymentGateway {
 
         SessionCreateParams.Builder builder = SessionCreateParams.builder()
                 .setUiMode(SessionCreateParams.UiMode.HOSTED_PAGE)
-                .setSuccessUrl(websiteUrl + "/success?session_id={CHECKOUT_SESSION_ID}")
-                .setCancelUrl(websiteUrl + "/cancel?session_id={CHECKOUT_SESSION_ID}")
+                .setSuccessUrl(baseUrl + "/success?session_id={CHECKOUT_SESSION_ID}")
+                .setCancelUrl(baseUrl + "/cancel?session_id={CHECKOUT_SESSION_ID}")
                 .setMode(SessionCreateParams.Mode.PAYMENT)
                 .setPaymentIntentData(SessionCreateParams.PaymentIntentData
                         .builder()
