@@ -1,5 +1,6 @@
 package com.soracel.library_system.service.impl;
 
+import com.soracel.library_system.common.cookies.CookieGenerator;
 import com.soracel.library_system.configurations.JwtUtil;
 import com.soracel.library_system.domain.EmailType;
 import com.soracel.library_system.exception.ExpiredTokenException;
@@ -54,8 +55,6 @@ public class AuthServiceImpl implements AuthService {
     private final ActivationTokenService  activationTokenService;
     @Value("${baseUrl}")
     private String baseUrl;
-    private static final int COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC = 300;
-    private static final int COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC = 86400;
 
     @Transactional
     public AuthResponse signup(UserDTO request) {
@@ -102,8 +101,8 @@ public class AuthServiceImpl implements AuthService {
         user.setLastLogin(LocalDateTime.now());
         userRepository.save(user);
 
-        createAccessCookie(response, accessToken);
-        createRefreshCookie(response, refreshToken);
+        CookieGenerator.createAccessCookie(response, accessToken);
+        CookieGenerator.createRefreshCookie(response, refreshToken);
 
         return AuthResponse.builder()
                 .title("Inicio de sesión exitoso")
@@ -113,25 +112,6 @@ public class AuthServiceImpl implements AuthService {
                 .build();
     }
 
-    private void createAccessCookie(HttpServletResponse response, String token){
-        createCookie(response, token, "access-token",
-                    COOKIE_ACCESS_EXPIRATION_TIME_IN_SEC, "/");
-    }
-    private void createRefreshCookie(HttpServletResponse response, String token){
-        createCookie(response, token, "refresh-token",
-                    COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC, "api/auth/refresh");
-
-    }
-
-    private static void createCookie(HttpServletResponse response, String token, String cookieName,
-                                     int maxAge, String path) {
-        var cookie = new Cookie(cookieName, token);
-        cookie.setHttpOnly(true);
-        cookie.setPath(path);
-        cookie.setMaxAge(maxAge);
-//      cookie.setSecure(true);
-        response.addCookie(cookie);
-    }
 
     private Authentication authenticate(String username, String password) {
         UserDetails userDetails = customUserService.loadUserByUsername(username);
@@ -237,7 +217,7 @@ public class AuthServiceImpl implements AuthService {
         User user = userRepository.findByEmail(email).orElseThrow();
 
         String accessToken = jwtUtil.generateAccessToken(user);
-        createAccessCookie(response, accessToken);
+        CookieGenerator.createAccessCookie(response, accessToken);
     }
 
 }
