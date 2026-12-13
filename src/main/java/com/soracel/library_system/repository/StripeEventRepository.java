@@ -15,4 +15,6 @@ public interface StripeEventRepository extends JpaRepository<StripeEvent, Long> 
     List<StripeEvent> findByStatusOrderByPaymentStatusAsc(EventProcessingStatus status ,Pageable pageable);
 
     Optional<StripeEvent> findByStripeEventId(String stripeEventId);
+
+    Optional<List<StripeEvent>> findByIdempotencyKey(String idempotencyKey);
 }

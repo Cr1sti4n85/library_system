@@ -24,4 +24,6 @@ public class PaymentResult {
     private LocalDateTime paidAt;
     private String subscriptionId;
     private Map<String, LocalDateTime> subscriptionDates;
+    private LocalDateTime cancellationDate;
+    private String idempotencyKey;
 }

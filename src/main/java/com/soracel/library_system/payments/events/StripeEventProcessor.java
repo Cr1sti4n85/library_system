@@ -201,7 +201,20 @@ public class StripeEventProcessor {
                     );
 
             }
-//            case CANCELLED -> {}
+            case SUBSCRIPTION_UPDATED -> {
+                Subscription subscription = subscriptionService.findBySubscriptionId(event.getStripeSubscriptionId());
+                subscription.setCancelledAt(event.getCancelAt());
+                User user = subscription.getUser();
+                String cancelAt = dateTimeFormatter.formatDateTimeForUser(event.getCancelAt(), user.getTimeZone());
+                emailService.registerEmailData(user.getEmail(), EmailType.SUBSCRIPTION_CANCELED,
+                        Map.of(
+                                "userName", user.getFullName(),
+                                "planName", subscription.getPlanName(),
+                                "subscriptionId", subscription.getSubscriptionId(),
+                                "cancelAt", cancelAt
+                        ));
+
+            }
             default -> throw new IllegalArgumentException("Status no válido: " + event.getPaymentStatus());
 
         }

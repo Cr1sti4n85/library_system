@@ -5,7 +5,6 @@ import com.soracel.library_system.domain.PaymentStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDate;
 import java.time.LocalDateTime;
 
 @Entity
@@ -53,6 +52,10 @@ public class StripeEvent {
     private LocalDateTime receivedAt;
 
     private LocalDateTime processedAt;
+
+    private LocalDateTime cancelAt;
+
+    private String idempotencyKey;
 
     @Builder.Default
     private Integer retryCount = 0;
