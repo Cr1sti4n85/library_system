@@ -186,6 +186,12 @@ public class AuthServiceImpl implements AuthService {
         user.setPassword(passwordEncoder.encode(newPassword));
         userRepository.save(user);
         passwordResetTokenRepository.delete(foundResetToken);
+        emailService
+                .registerEmailData(user.getEmail(),
+                        EmailType.PASSWORD_RESET_CONFIRMATION,
+                        Map.of(
+                                "userName", user.getFullName()
+                        ));
 
     }
 

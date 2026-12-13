@@ -25,5 +25,6 @@ public class UserDTO {
     private UserRole role;
     private String username;
     private AuthProvider authProvider;
+    private Boolean isActive;
     private LocalDateTime lastLogin;
 }

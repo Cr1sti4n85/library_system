@@ -3,6 +3,7 @@ package com.soracel.library_system.domain;
 public enum EmailType {
     ACCOUNT_ACTIVATION,
     PASSWORD_RESET,
+    PASSWORD_RESET_CONFIRMATION,
     PAYMENT_FAILED,
     FINE_SUCCEEDED,
     SUBSCRIPTION_SUCCEEDED,
