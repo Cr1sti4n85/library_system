@@ -55,6 +55,10 @@ public class EmailServiceImpl implements EmailService {
                 template = "email/reset-pass-notification";
                 subject = "Restablecimiento de contraseña";
             }
+            case PASSWORD_RESET_CONFIRMATION -> {
+                template = "email/reset-pass-succeeded";
+                subject = "Has restablecido tu contraseña";
+            }
             case RESERVATION_AVAILABLE -> {
                 template = "email/reservation-notification";
                 subject = "Reserva de libro disponible";
@@ -88,7 +92,7 @@ public class EmailServiceImpl implements EmailService {
                 .recipient(recipient)
                 .emailType(emailType)
                 .payload(payload)
-                .nextAttemptAt(LocalDateTime.now().plusSeconds(20))
+                .nextAttemptAt(LocalDateTime.now())
                 .build();
         emailOutboxRepository.save(emailOutbox);
 

@@ -21,6 +21,7 @@ public class UserMapper {
                 .authProvider(user.getAuthProvider())
                 .lastLogin(user.getLastLogin())
                 .role(user.getRole())
+                .isActive(user.isActive())
                 .build();
     }
 
