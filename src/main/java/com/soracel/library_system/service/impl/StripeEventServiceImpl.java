@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -21,6 +22,7 @@ public class StripeEventServiceImpl implements StripeEventService {
     public void registerEvent(PaymentResult result) {
         StripeEvent.StripeEventBuilder eventBuilder = StripeEvent.builder()
                 .stripeEventId(result.getEventId())
+                .idempotencyKey(result.getIdempotencyKey())
                 .receivedAt(LocalDateTime.now());
 
         switch (result.getPaymentStatus()) {
@@ -75,8 +77,15 @@ public class StripeEventServiceImpl implements StripeEventService {
                 eventRepository.save(eventBuilder.build());
             }
 
-//     TODO case CANCELLED -> {}
-
+            case SUBSCRIPTION_UPDATED -> {
+                if (result.getCancellationDate() != null){
+                    eventBuilder
+                            .stripeSubscriptionId(result.getSubscriptionId())
+                            .cancelAt(result.getCancellationDate())
+                            .paymentStatus(result.getPaymentStatus());
+                    eventRepository.save(eventBuilder.build());
+                }
+            }
             default -> {
                 throw new PaymentException("Unknown payment status: "  + result.getPaymentStatus());
             }
@@ -89,6 +98,14 @@ public class StripeEventServiceImpl implements StripeEventService {
     public StripeEvent getStripeEvent(String eventId) {
         return eventRepository
                 .findByStripeEventId(eventId).orElse(null);
+    }
+
+    @Override
+    public List<StripeEvent> getEventsByIdempotencyKey(String idempotencyKey) {
+        return eventRepository.findByIdempotencyKey(idempotencyKey)
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
 

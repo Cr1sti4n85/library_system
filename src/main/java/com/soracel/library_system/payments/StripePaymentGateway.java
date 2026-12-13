@@ -124,6 +124,7 @@ public class StripePaymentGateway implements PaymentGateway {
                             .paymentIntentId(extractPaymentIntent(event))
                             .subscriptionId(extractSubscriptionId(event))
                             .eventId(event.getId())
+                            .idempotencyKey(event.getRequest().getIdempotencyKey())
                             .build());
 
                 case "payment_intent.succeeded" ->
@@ -133,6 +134,7 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .metadata(extractMetadata(event))
                                 .paidAt(extractCreationPayment(event))
                                 .customerId(extractCustomerId(event))
+                                .idempotencyKey(event.getRequest().getIdempotencyKey())
                                 .eventId(event.getId())
                                 .build());
 
@@ -144,6 +146,7 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .subscriptionId(extractSubscriptionId(event))
                                 .paidAt(extractCreationPayment(event))
                                 .subscriptionDates(extractSubscriptionDates(event))
+                                .idempotencyKey(event.getRequest().getIdempotencyKey())
                                 .eventId(event.getId())
                                 .build());
 
@@ -154,6 +157,7 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .metadata(extractMetadata(event))
                                 .customerId(extractCustomerId(event))
                                 .paymentIntentId(extractPaymentIntent(event))
+                                .idempotencyKey(event.getRequest().getIdempotencyKey())
                                 .eventId(event.getId())
                                 .build());
 
@@ -164,10 +168,18 @@ public class StripePaymentGateway implements PaymentGateway {
                                 .subscriptionId(extractSubscriptionId(event))
                                 .invoiceId(extractInvoiceId(event))
                                 .paidAt(extractCreationPayment(event))
+                                .idempotencyKey(event.getRequest().getIdempotencyKey())
                                 .eventId(event.getId())
                                 .build());
 
-                //TODO: add case for customer.subscription.updated when client cancels subscription
+                case "customer.subscription.updated" ->
+                        Optional.of(PaymentResult.builder()
+                                .paymentStatus(PaymentStatus.SUBSCRIPTION_UPDATED)
+                                .subscriptionId(extractSubscriptionId(event))
+                                .cancellationDate(extractCancellationDate(event))
+                                .idempotencyKey(event.getRequest().getIdempotencyKey())
+                                .eventId(event.getId())
+                                .build());
 
                 default ->
                     Optional.empty();
@@ -177,6 +189,16 @@ public class StripePaymentGateway implements PaymentGateway {
             // Invalid signature error 400
             throw new PaymentException("Firma no válida");
         }
+    }
+
+    private LocalDateTime extractCancellationDate(Event event) {
+        com.stripe.model.Subscription sub =  deserializeStripeObject(event, com.stripe.model.Subscription.class);
+
+        if (sub.getCancelAt() != null) {
+            return Instant.ofEpochSecond(sub.getCancelAt()).atZone(ZoneOffset.UTC).toLocalDateTime();
+
+        }
+        return null;
     }
 
     private Map<String, Long> extractMetadata(Event event){
@@ -223,9 +245,12 @@ public class StripePaymentGateway implements PaymentGateway {
         if (event.getType().equals("checkout.session.completed")){
             Session session = deserializeStripeObject(event, Session.class);
             return session.getSubscription();
+        } else if (event.getType().startsWith("invoice")){
+            Invoice invoice = deserializeStripeObject(event, Invoice.class);
+            return invoice.getParent().getSubscriptionDetails().getSubscription();
         }
-         Invoice invoice = deserializeStripeObject(event, Invoice.class);
-        return invoice.getParent().getSubscriptionDetails().getSubscription();
+        com.stripe.model.Subscription sub =  deserializeStripeObject(event, com.stripe.model.Subscription.class);
+        return sub.getId();
     }
 
     private Map<String, LocalDateTime> extractSubscriptionDates(Event event) {

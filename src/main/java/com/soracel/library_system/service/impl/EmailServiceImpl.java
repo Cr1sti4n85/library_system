@@ -75,6 +75,10 @@ public class EmailServiceImpl implements EmailService {
                 template = "email/subscription-succeeded";
                 subject = "Pago de suscripción exitoso";
             }
+            case SUBSCRIPTION_CANCELED -> {
+                template = "email/subscription-canceled";
+                subject = "Solicitud para cancelar suscripción";
+            }
             default -> throw new NotFoundException("El tipo de email es incorrecto: " +  emailType);
 
         }

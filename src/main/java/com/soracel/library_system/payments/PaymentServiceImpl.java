@@ -13,6 +13,7 @@ import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
@@ -59,10 +60,19 @@ public class PaymentServiceImpl implements PaymentService {
     @Override
     public void handleWebhookEvent(WebhookRequest request) {
         paymentGateway.parseWebhook(request).ifPresent(paymentResult -> {
-            StripeEvent event = eventService.getStripeEvent(paymentResult.getEventId());
+            StripeEvent event = eventService
+                                .getStripeEvent(paymentResult.getEventId());
+
             if (event != null) {
                 throw new IllegalArgumentException("El evento ya se encuentra registrado");
             }
+
+            List<StripeEvent> list = eventService.getEventsByIdempotencyKey(paymentResult.getIdempotencyKey());
+
+            if (!list.isEmpty() && paymentResult.getCancellationDate() != null) {
+                throw new IllegalArgumentException("Evento de cancelación ya registrado");
+            }
+
             eventService.registerEvent(paymentResult);
         });
     }
