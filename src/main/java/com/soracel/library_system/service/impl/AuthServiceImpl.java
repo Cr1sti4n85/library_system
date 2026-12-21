@@ -79,21 +79,18 @@ public class AuthServiceImpl implements AuthService {
 
         return  AuthResponse.builder()
                 .message("Registro correcto. Se ha enviado un correo a tu dirección para activar tu cuenta")
-                .title("Bienvenido")
-                .user(UserMapper.toDTO(newUser))
                 .build();
     }
 
-    public AuthResponse login(String username, String password, HttpServletResponse response) {
+    public UserDTO login(String username, String password, HttpServletResponse response) {
 
-        User user = userRepository
-                .findByEmail(username)
-                .orElseThrow(() -> new InvalidEmailException("Email inválido"));
-
-        if (!user.isActive()) {
-            throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
-        }
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
+
+        User user = userRepository.findByEmail(username).orElseThrow();
+
+        //        if (!user.isActive()) {
+//            throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
+//        }
         String accessToken = jwtUtil.generateAccessToken(user);
         String refreshToken = jwtUtil.generateRefreshToken(user);
 
@@ -104,12 +101,7 @@ public class AuthServiceImpl implements AuthService {
         CookieGenerator.createAccessCookie(response, accessToken);
         CookieGenerator.createRefreshCookie(response, refreshToken);
 
-        return AuthResponse.builder()
-                .title("Inicio de sesión exitoso")
-                .message("Bienvenido " + username)
-//                .jwt(token)
-                .user(UserMapper.toDTO(user))
-                .build();
+        return UserMapper.toDTO(user);
     }
 
 

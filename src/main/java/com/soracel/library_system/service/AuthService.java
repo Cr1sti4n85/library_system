@@ -6,7 +6,7 @@ import com.soracel.library_system.payload.response.AuthResponse;
 import jakarta.servlet.http.HttpServletResponse;
 
 public interface AuthService {
-    AuthResponse login(String username, String password, HttpServletResponse response);
+    UserDTO login(String username, String password, HttpServletResponse response);
     AuthResponse signup(UserDTO request);
 
     ApiResponse activateAccount(String token);
