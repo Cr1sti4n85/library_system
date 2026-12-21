@@ -11,8 +11,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @Builder
 public class AuthResponse {
-    private String jwt;
     private String message;
-    private String title;
-    private UserDTO user;
+    private String type;
+    private int status;
 }

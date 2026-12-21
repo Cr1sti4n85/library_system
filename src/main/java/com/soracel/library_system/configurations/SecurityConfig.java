@@ -1,6 +1,7 @@
 package com.soracel.library_system.configurations;
 
 import com.soracel.library_system.domain.UserRole;
+import com.soracel.library_system.exception.CustomAuthenticationEntryPoint;
 import com.soracel.library_system.filters.JwtAuthenticationFilter;
 import com.soracel.library_system.oauth.OAuth2SuccessHandler;
 import com.soracel.library_system.service.impl.CustomUserServiceImpl;
@@ -43,6 +44,7 @@ public class SecurityConfig {
 
     private final JwtAuthenticationFilter  jwtAuthFilter;
     private final CustomUserServiceImpl  customUserService;
+    private final CustomAuthenticationEntryPoint authEntryPoint;
 
     @Bean
     public SecurityFilterChain  securityFilterChain(HttpSecurity http,
@@ -66,7 +68,7 @@ public class SecurityConfig {
                 .csrf(AbstractHttpConfigurer::disable)
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
                 .exceptionHandling(ex -> ex.defaultAuthenticationEntryPointFor(
-                        new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED),
+                        authEntryPoint,
                         PathPatternRequestMatcher.withDefaults().matcher("/api/**")
                 ))
                 .build();

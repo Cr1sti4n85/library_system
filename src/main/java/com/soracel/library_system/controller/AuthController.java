@@ -41,9 +41,9 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
-        AuthResponse authResponse = authService.login(request.getEmail(), request.getPassword(), response);
-        return ResponseEntity.status(HttpStatus.CREATED).body(authResponse);
+    public ResponseEntity<UserDTO> login(@Valid @RequestBody LoginRequest request, HttpServletResponse response){
+        UserDTO loggedInUser = authService.login(request.getEmail(), request.getPassword(), response);
+        return ResponseEntity.status(HttpStatus.CREATED).body(loggedInUser);
     }
 
     @PostMapping("/forgot-password")
