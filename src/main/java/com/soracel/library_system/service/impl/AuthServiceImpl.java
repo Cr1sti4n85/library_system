@@ -3,9 +3,8 @@ package com.soracel.library_system.service.impl;
 import com.soracel.library_system.common.cookies.CookieGenerator;
 import com.soracel.library_system.configurations.JwtUtil;
 import com.soracel.library_system.domain.EmailType;
-import com.soracel.library_system.exception.ExpiredTokenException;
+import com.soracel.library_system.exception.InvalidTokenException;
 import com.soracel.library_system.exception.InactiveAccountException;
-import com.soracel.library_system.exception.InvalidCredentialsException;
 import com.soracel.library_system.exception.InvalidEmailException;
 import com.soracel.library_system.mapper.UserMapper;
 import com.soracel.library_system.model.AccountActivationToken;
@@ -23,14 +22,11 @@ import com.soracel.library_system.service.EmailService;
 import com.soracel.library_system.service.ResetTokenService;
 import com.soracel.library_system.utils.TokenGenerationUtil;
 import io.jsonwebtoken.Claims;
-import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -46,7 +42,6 @@ public class AuthServiceImpl implements AuthService {
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtUtil  jwtUtil;
-    private final CustomUserServiceImpl customUserService;
     private final AuthenticationManager  authenticationManager;
     private final PasswordResetTokenRepository  passwordResetTokenRepository;
     private final AccountActivationTokenRepository activationTokenRepository;
@@ -79,18 +74,19 @@ public class AuthServiceImpl implements AuthService {
 
         return  AuthResponse.builder()
                 .message("Registro correcto. Se ha enviado un correo a tu dirección para activar tu cuenta")
+                .status(201)
                 .build();
     }
 
     public UserDTO login(String username, String password, HttpServletResponse response) {
 
         authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(username, password));
-
         User user = userRepository.findByEmail(username).orElseThrow();
 
-        //        if (!user.isActive()) {
-//            throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
-//        }
+
+                if (!user.isActive()) {
+            throw new InactiveAccountException("Debes activar tu cuenta para iniciar sesión");
+        }
         String accessToken = jwtUtil.generateAccessToken(user);
         String refreshToken = jwtUtil.generateRefreshToken(user);
 
@@ -104,32 +100,17 @@ public class AuthServiceImpl implements AuthService {
         return UserMapper.toDTO(user);
     }
 
-
-    private Authentication authenticate(String username, String password) {
-        UserDetails userDetails = customUserService.loadUserByUsername(username);
-
-        if (!passwordEncoder.matches(password, userDetails.getPassword())) {
-            throw new InvalidCredentialsException("Las credenciales de acceso no son válidas");
-        }
-
-        return new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-    }
-
-
-    @Transactional
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public ApiResponse activateAccount(String activationToken) {
         String tokenHash = TokenGenerationUtil.hashToken(activationToken);
         AccountActivationToken foundToken =  activationTokenRepository
                 .findByTokenHash(tokenHash)
-                .orElseThrow(() -> new IllegalArgumentException("El token proporcionado no es válido"));
+                .orElseThrow(() -> new IllegalArgumentException("El enlace proporcionado no es válido"));
 
-        if (foundToken.isTokenExpired()){
+        if (foundToken.isTokenExpired() || foundToken.isUsed()){
             //remove token from db
             activationTokenRepository.delete(foundToken);
-            throw new ExpiredTokenException("El token proporcionado ha expirado");
-        }
-        if (foundToken.isUsed()) {
-            throw new IllegalArgumentException("El token proporcionado ya fue utilizado");
+            throw new InvalidTokenException("El enlace proporcionado no es válido");
         }
 
         User user = foundToken.getUser();
@@ -171,7 +152,7 @@ public class AuthServiceImpl implements AuthService {
         if (foundResetToken.isTokenExpired()){
             //remove token from db
             passwordResetTokenRepository.delete(foundResetToken);
-            throw new ExpiredTokenException("El token proporcionado ha expirado");
+            throw new InvalidTokenException("El token proporcionado no es válido");
         }
 
         User user = foundResetToken.getUser();
@@ -208,7 +189,7 @@ public class AuthServiceImpl implements AuthService {
     public void refreshToken(String token, HttpServletResponse response) {
         Claims claims = jwtUtil.parseToken(token);
         if (claims == null || jwtUtil.isExpired(claims)){
-            throw new ExpiredTokenException("El token no es válido");
+            throw new InvalidTokenException("El token no es válido");
         }
         String email = claims.get("email", String.class);
 

@@ -64,8 +64,8 @@ public class GlobalException {
         );
     }
 
-    @ExceptionHandler(ExpiredTokenException.class)
-    public ResponseEntity<ApiResponse> handleExpiredTokenException(ExpiredTokenException ex) {
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ApiResponse> handleExpiredTokenException(InvalidTokenException ex) {
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(
                 new ApiResponse(ex.getMessage(), false)
         );
