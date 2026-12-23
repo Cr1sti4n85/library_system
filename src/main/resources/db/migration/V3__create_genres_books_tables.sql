@@ -1,0 +1,40 @@
+CREATE TABLE `genres` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `active` bit(1) NOT NULL,
+  `code` varchar(255) NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `description` varchar(500) DEFAULT NULL,
+  `display_order` int DEFAULT NULL,
+  `name` varchar(255) NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `parent_genre_id` bigint DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKi7fdm7ys1elteq7u1lgyds7w9` (`parent_genre_id`),
+  CONSTRAINT `FKi7fdm7ys1elteq7u1lgyds7w9` FOREIGN KEY (`parent_genre_id`) REFERENCES `genres` (`id`),
+  CONSTRAINT `genres_chk_1` CHECK ((`display_order` >= 0))
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `books` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `active` bit(1) NOT NULL,
+  `author` varchar(255) NOT NULL,
+  `available_copies` int DEFAULT NULL,
+  `cover_image_url` varchar(255) DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `description` varchar(255) DEFAULT NULL,
+  `isbn` varchar(255) NOT NULL,
+  `language` varchar(255) DEFAULT NULL,
+  `pages` int DEFAULT NULL,
+  `price` decimal(38,2) DEFAULT NULL,
+  `publish_date` date DEFAULT NULL,
+  `publisher` varchar(255) DEFAULT NULL,
+  `title` varchar(255) NOT NULL,
+  `total_copies` int NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `genre_id` bigint NOT NULL,
+  `is_book_available` bit(1) NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `UKkibbepcitr0a3cpk3rfr7nihn` (`isbn`),
+  KEY `FK9hsvoalyniowgt8fbufidqj3x` (`genre_id`),
+  CONSTRAINT `FK9hsvoalyniowgt8fbufidqj3x` FOREIGN KEY (`genre_id`) REFERENCES `genres` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=3 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
