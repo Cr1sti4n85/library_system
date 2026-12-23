@@ -24,8 +24,9 @@ public class CustomUserServiceImpl implements UserDetailsService {
     @Override
     @NonNull
     public UserDetails loadUserByUsername(@NonNull String email) throws UsernameNotFoundException {
+
         User user = userRepository.findByEmail(email)
-                .orElseThrow(() -> new InvalidCredentialsException("Las credenciales de acceso no son válidas"));
+                .orElseThrow(() -> new UsernameNotFoundException("Las credenciales de acceso no son válidas"));
 
         GrantedAuthority grantedAuthority = new SimpleGrantedAuthority("ROLE_" + user.getRole());
 
