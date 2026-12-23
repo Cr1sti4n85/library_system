@@ -1,0 +1,22 @@
+CREATE TABLE `reservations` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `available_at` datetime(6) DEFAULT NULL,
+  `available_until` datetime(6) DEFAULT NULL,
+  `cancelled_at` datetime(6) DEFAULT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `fulfilled_at` datetime(6) DEFAULT NULL,
+  `notes` varchar(255) DEFAULT NULL,
+  `notification_sent` bit(1) NOT NULL,
+  `queue_position` int DEFAULT NULL,
+  `reserved_at` datetime(6) NOT NULL,
+  `status` enum('AVAILABLE','CANCELED','EXPIRED','FULFILLED','PENDING') NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `book_id` bigint NOT NULL,
+  `user_id` bigint NOT NULL,
+  `checkout_completed` bit(1) NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKrsdd3ib3landfpmgoolccjakt` (`book_id`),
+  KEY `FKb5g9io5h54iwl2inkno50ppln` (`user_id`),
+  CONSTRAINT `FKb5g9io5h54iwl2inkno50ppln` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `FKrsdd3ib3landfpmgoolccjakt` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

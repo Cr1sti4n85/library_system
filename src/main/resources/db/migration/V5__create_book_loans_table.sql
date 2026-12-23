@@ -1,0 +1,22 @@
+CREATE TABLE `book_loans` (
+  `id` bigint NOT NULL AUTO_INCREMENT,
+  `checkout_date` date NOT NULL,
+  `created_at` datetime(6) NOT NULL,
+  `due_date` date NOT NULL,
+  `is_overdue` bit(1) NOT NULL,
+  `loan_type` enum('CHECKOUT','RENEWAL','RETURN') NOT NULL,
+  `max_renewals` int NOT NULL,
+  `notes` varchar(150) DEFAULT NULL,
+  `overdue_days` bigint NOT NULL,
+  `renewal_count` int NOT NULL,
+  `return_date` date DEFAULT NULL,
+  `status` enum('CHECKED_OUT','DAMAGED','LOST','OVERDUE','RETURNED') NOT NULL,
+  `updated_at` datetime(6) NOT NULL,
+  `book_id` bigint NOT NULL,
+  `user_id` bigint NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `FKo6d3xcdy9r2k3qbi4c84p9b6g` (`book_id`),
+  KEY `FKjs7dicejnhi0pm0d4yeo07p39` (`user_id`),
+  CONSTRAINT `FKjs7dicejnhi0pm0d4yeo07p39` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
+  CONSTRAINT `FKo6d3xcdy9r2k3qbi4c84p9b6g` FOREIGN KEY (`book_id`) REFERENCES `books` (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
