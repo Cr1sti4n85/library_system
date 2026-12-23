@@ -105,12 +105,12 @@ public class AuthServiceImpl implements AuthService {
         String tokenHash = TokenGenerationUtil.hashToken(activationToken);
         AccountActivationToken foundToken =  activationTokenRepository
                 .findByTokenHash(tokenHash)
-                .orElseThrow(() -> new IllegalArgumentException("El enlace proporcionado no es válido"));
+                .orElseThrow(() -> new IllegalArgumentException("El enlace proporcionado no es válido."));
 
         if (foundToken.isTokenExpired() || foundToken.isUsed()){
             //remove token from db
             activationTokenRepository.delete(foundToken);
-            throw new InvalidTokenException("El enlace proporcionado no es válido");
+            throw new InvalidTokenException("El enlace proporcionado no es válido.");
         }
 
         User user = foundToken.getUser();
@@ -142,17 +142,17 @@ public class AuthServiceImpl implements AuthService {
 
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = InvalidTokenException.class)
     public void resetPassword(String resetToken, String newPassword) {
         String tokenHash = TokenGenerationUtil.hashToken(resetToken);
         PasswordResetToken foundResetToken =  passwordResetTokenRepository
                 .findByTokenHash(tokenHash)
-                .orElseThrow(() -> new IllegalArgumentException("El token proporcionado no es válido"));
+                .orElseThrow(() -> new IllegalArgumentException("El enlace proporcionado no es válido."));
 
         if (foundResetToken.isTokenExpired()){
             //remove token from db
             passwordResetTokenRepository.delete(foundResetToken);
-            throw new InvalidTokenException("El token proporcionado no es válido");
+            throw new InvalidTokenException("El enlace proporcionado no es válido.");
         }
 
         User user = foundResetToken.getUser();
