@@ -1,5 +1,6 @@
 package com.soracel.library_system.controller;
 
+import com.soracel.library_system.common.cookies.CookieGenerator;
 import com.soracel.library_system.payload.dto.UserDTO;
 import com.soracel.library_system.payload.request.ActivationRequest;
 import com.soracel.library_system.payload.request.ForgotPasswordRequest;
@@ -11,6 +12,7 @@ import com.soracel.library_system.service.AuthService;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -73,5 +75,15 @@ public class AuthController {
 
         authService.refreshToken(refreshToken, response);
         return ResponseEntity.ok().build();
+    }
+
+    @PostMapping("/logout")
+    public ResponseEntity<Void> logout() {
+        return ResponseEntity.noContent()
+                .header(HttpHeaders.SET_COOKIE,
+                        CookieGenerator.createExpiredCookie("access-token", "/"))
+                .header(HttpHeaders.SET_COOKIE,
+                        CookieGenerator.createExpiredCookie("refresh-token", "/api/auth/refresh"))
+                .build();
     }
 }

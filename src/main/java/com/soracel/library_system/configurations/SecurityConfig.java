@@ -51,7 +51,7 @@ public class SecurityConfig {
                                                     OAuth2SuccessHandler oAuth2SuccessHandler) throws Exception {
         return http
                 .sessionManagement(management -> management.sessionCreationPolicy(
-                        SessionCreationPolicy.IF_REQUIRED
+                        SessionCreationPolicy.STATELESS
                 ))
                 .authorizeHttpRequests(authorize -> authorize
                         .requestMatchers(HttpMethod.POST, "/api/payments/webhook").permitAll()

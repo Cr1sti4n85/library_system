@@ -3,6 +3,7 @@ package com.soracel.library_system.common.cookies;
 import jakarta.servlet.http.Cookie;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.AllArgsConstructor;
+import org.springframework.http.ResponseCookie;
 
 @AllArgsConstructor
 public class CookieGenerator {
@@ -16,7 +17,7 @@ public class CookieGenerator {
     }
     public static void createRefreshCookie(HttpServletResponse response, String token){
         createCookie(response, token, "refresh-token",
-                COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC, "api/auth/refresh");
+                COOKIE_REFRESH_EXPIRATION_TIME_IN_SEC, "/api/auth/refresh");
 
     }
 
@@ -28,5 +29,15 @@ public class CookieGenerator {
         cookie.setMaxAge(maxAge);
 //      cookie.setSecure(true);
         response.addCookie(cookie);
+    }
+
+    public static String createExpiredCookie(String name, String path){
+        return ResponseCookie.from(name, "")
+                .path(path)
+                .httpOnly(true)
+//                .secure(true)
+                .maxAge(0)
+                .build()
+                .toString();
     }
 }
