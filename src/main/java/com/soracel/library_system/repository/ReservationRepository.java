@@ -58,13 +58,11 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     WHERE (:userId IS NULL OR r.user.id = :userId)
     AND (:bookId IS NULL OR r.book.id = :bookId)
     AND (:status IS NULL OR r.status = :status)
-    AND (:activeOnly = false OR (r.status = 'PENDING' OR r.status = 'AVAILABLE'))
     """)
     Page<Reservation> searchReservationWithFilters(
             @Param("userId") Long userId,
             @Param("bookId") Long bookId,
             @Param("status") ReservationStatus status,
-            @Param("activeOnly") boolean activeOnly,
             Pageable pageable
     );
 

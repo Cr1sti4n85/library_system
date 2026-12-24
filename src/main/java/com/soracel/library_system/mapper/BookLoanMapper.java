@@ -35,5 +35,4 @@ public class BookLoanMapper {
                 .updatedAt(bookLoan.getUpdatedAt())
                 .build();
     }
-
 }

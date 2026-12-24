@@ -276,6 +276,12 @@ public class BookLoanServiceImpl implements BookLoanService {
         return PaginationUtil.convertToPageResponse(bookLoanPage, BookLoanMapper::toDTO);
     }
 
+    @Override
+    public List<BookLoanStatusCount> getLoansByStatus() {
+        UserDTO user = userService.getCurrentUser();
+        return bookLoanRepository.countBookLoansByStatus(user.getId());
+    }
+
     @Transactional
     @Scheduled(cron = "* * 8 * * *")
     @Override

@@ -28,7 +28,6 @@ public class ReservationController {
     @GetMapping
     public ResponseEntity<PageResponse<ReservationDTO>> searchReservations(
                                                     @RequestParam(required = false)ReservationStatus status,
-                                                    @RequestParam(required = false) Boolean activeOnly,
                                                     @RequestParam(defaultValue = "0") int page,
                                                     @RequestParam(defaultValue = "20") int size,
                                                     @RequestParam(defaultValue = "reservedAt") String sortBy,
@@ -38,7 +37,6 @@ public class ReservationController {
 
         PageResponse<ReservationDTO> pageResponse = reservationService.getMyReservations(
                                                                                         status,
-                                                                                        activeOnly,
                                                                                         page,
                                                                                         size,
                                                                                         sortBy,

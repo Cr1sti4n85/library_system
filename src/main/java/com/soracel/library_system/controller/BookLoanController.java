@@ -5,12 +5,15 @@ import com.soracel.library_system.payload.dto.BookLoanDTO;
 import com.soracel.library_system.payload.request.CheckoutRequest;
 import com.soracel.library_system.payload.request.RenewalRequest;
 import com.soracel.library_system.payload.response.PageResponse;
+import com.soracel.library_system.repository.projection.BookLoanStatusCount;
 import com.soracel.library_system.service.BookLoanService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequiredArgsConstructor
@@ -38,6 +41,12 @@ public class BookLoanController {
 
         PageResponse<BookLoanDTO> bookLoans = bookLoanService.getUserBookLoans(status, page, size);
         return ResponseEntity.status(HttpStatus.OK).body(bookLoans);
+    }
+
+    @GetMapping("/stats")
+    public ResponseEntity<List<BookLoanStatusCount>> getLoansByStatus(){
+       List<BookLoanStatusCount> loanList = bookLoanService.getLoansByStatus();
+        return ResponseEntity.status(HttpStatus.OK).body(loanList);
     }
 
 }
