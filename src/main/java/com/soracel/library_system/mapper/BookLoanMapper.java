@@ -5,6 +5,7 @@ import com.soracel.library_system.payload.dto.BookLoanDTO;
 
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
 public class BookLoanMapper {
     public static BookLoanDTO toDTO(BookLoan bookLoan) {
@@ -36,4 +37,7 @@ public class BookLoanMapper {
                 .build();
     }
 
+    public static List<BookLoanDTO> toDTOList(List<BookLoan> loanList){
+        return loanList.stream().map(BookLoanMapper::toDTO).toList();
+    }
 }

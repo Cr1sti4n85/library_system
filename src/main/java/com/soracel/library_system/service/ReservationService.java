@@ -22,12 +22,10 @@ public interface ReservationService {
 
     ReservationDTO fulfillReservation(Long reservationId);
 
-    PageResponse<ReservationDTO> getMyReservations(ReservationStatus status,
-                                                   Boolean activeOnly, int page, int size,
+    PageResponse<ReservationDTO> getMyReservations(ReservationStatus status, int page, int size,
                                                    String sortBy, String sortDirection);
 
-    PageResponse<ReservationDTO> searchReservations(Long userId, ReservationStatus status,
-                                                    Boolean activeOnly, int page, int size,
+    PageResponse<ReservationDTO> searchReservations(Long userId, ReservationStatus status, int page, int size,
                                                     Long bookId, String sortBy, String sortDirection);
 
     void updateFulfilledReservation(Long reservationId, Long userId, Long bookId);

@@ -232,15 +232,15 @@ public class ReservationServiceImpl implements ReservationService {
     }
 
     @Override
-    public PageResponse<ReservationDTO> getMyReservations(ReservationStatus status, Boolean activeOnly,
+    public PageResponse<ReservationDTO> getMyReservations(ReservationStatus status,
                                                           int page, int size, String sortBy, String sortDirection) {
         User user = userService.getCurrentUserEntity();
-        return searchReservations(user.getId(), status, activeOnly, page, size, null, sortBy, sortDirection);
+        return searchReservations(user.getId(), status, page, size, null, sortBy, sortDirection);
     }
 
     @Override
     public PageResponse<ReservationDTO> searchReservations(Long userId, ReservationStatus status,
-                                                           Boolean activeOnly, int page, int size,
+                                                           int page, int size,
                                                            Long bookId, String sortBy, String sortDirection) {
 
         Pageable pageable = PaginationUtil.createPageable(page, size, sortBy, sortDirection);
@@ -250,7 +250,6 @@ public class ReservationServiceImpl implements ReservationService {
                                                     userId,
                                                     bookId,
                                                     status,
-                                                    activeOnly != null && activeOnly,
                                                     pageable);
         return PaginationUtil.convertToPageResponse(reservationPage, ReservationMapper::toDTO);
     }

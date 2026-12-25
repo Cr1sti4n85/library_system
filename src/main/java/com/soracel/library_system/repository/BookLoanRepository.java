@@ -11,6 +11,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.List;
 
@@ -81,4 +82,12 @@ public interface BookLoanRepository extends JpaRepository<BookLoan, Long> {
             Collection<BookLoanStatus> statuses,
             Pageable pageable
     );
+
+    @Query("""
+   SELECT bl FROM BookLoan bl
+   WHERE bl.user.id = :userId
+   AND bl.returnDate >= :startOfMonth
+   """)
+    List<BookLoan> findLatestMonthLoansByUser(@Param("userId") Long userId,
+                                              @Param("startOfMonth")LocalDate startOfMonth);
 }

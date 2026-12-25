@@ -233,8 +233,7 @@ public class AdminController {
     ) {
 
         PageResponse<ReservationDTO> pageResponse = reservationService.searchReservations(
-                                                                                            userId, status,
-                                                                                            activeOnly, page,
+                                                                                            userId, status, page,
                                                                                             size, bookId,
                                                                                             sortBy, sortDirection);
         return ResponseEntity.status(HttpStatus.OK).body(pageResponse);
