@@ -30,6 +30,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
@@ -280,6 +281,17 @@ public class BookLoanServiceImpl implements BookLoanService {
     public List<BookLoanStatusCount> getLoansByStatus() {
         UserDTO user = userService.getCurrentUser();
         return bookLoanRepository.countBookLoansByStatus(user.getId());
+    }
+
+    @Override
+    public List<BookLoanDTO> getLatestMonthLoansByUser() {
+        UserDTO user = userService.getCurrentUser();
+        LocalDateTime now = LocalDateTime.now();
+        int currentYear = now.getYear();
+        int currentMonth = now.getMonthValue();
+        LocalDate startOfMonth = LocalDate.of(currentYear, currentMonth, 1);
+        List<BookLoan> loanList = bookLoanRepository.findLatestMonthLoansByUser(user.getId(), startOfMonth);
+        return BookLoanMapper.toDTOList(loanList);
     }
 
     @Transactional

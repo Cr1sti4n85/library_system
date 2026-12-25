@@ -30,6 +30,8 @@ public interface BookLoanService {
 
     List<BookLoanStatusCount> getLoansByStatus();
 
+    List<BookLoanDTO> getLatestMonthLoansByUser();
+
     void updateOverdueBookLoan();
 
     boolean checkLoanExistsForUser(Long userId, Long bookId);

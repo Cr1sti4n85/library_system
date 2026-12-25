@@ -49,4 +49,10 @@ public class BookLoanController {
         return ResponseEntity.status(HttpStatus.OK).body(loanList);
     }
 
+    @GetMapping("/latest")
+    public ResponseEntity<List<BookLoanDTO>> getLatestMonthBookLoans(){
+        List<BookLoanDTO> dtoList = bookLoanService.getLatestMonthLoansByUser();
+        return ResponseEntity.status(HttpStatus.OK).body(dtoList);
+    }
+
 }
