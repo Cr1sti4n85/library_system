@@ -121,7 +121,7 @@ public class BookServiceImpl implements BookService {
         Page<Book> bookPage = bookRepository.searchBooksWithFilters(
                 searchRequest.getSearchTerm(),
                 searchRequest.getGenreId(),
-                searchRequest.getAvailableOnly(),
+                searchRequest.getAvailable(),
                 pageable
         );
 

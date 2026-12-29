@@ -28,8 +28,9 @@ public class BookController {
 
     @GetMapping
     public ResponseEntity<PageResponse<BookDTO>> searchBooks(
+            @RequestParam(required = false) String searchTerm,
             @RequestParam(required = false) Long genreId,
-            @RequestParam(required = false, defaultValue = "false") Boolean availableOnly,
+            @RequestParam(required = false) Boolean available,
             @RequestParam(defaultValue = "true") Boolean activeOnly,
             @RequestParam(defaultValue = "0") int page,
             @RequestParam(defaultValue = "20") int size,
@@ -37,8 +38,9 @@ public class BookController {
             @RequestParam(defaultValue = "DESC") String sortDirection
             ) {
         BookSearchRequest searchRequest = new BookSearchRequest();
+        searchRequest.setSearchTerm(searchTerm);
         searchRequest.setGenreId(genreId);
-        searchRequest.setAvailableOnly(availableOnly);
+        searchRequest.setAvailable(available);
         searchRequest.setPage(page);
         searchRequest.setPageSize(size);
         searchRequest.setSortBy(sortBy);
