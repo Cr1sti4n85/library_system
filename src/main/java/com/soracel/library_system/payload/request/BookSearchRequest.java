@@ -12,7 +12,7 @@ public class BookSearchRequest {
 
     private String searchTerm;
     private Long genreId;
-    private Boolean availableOnly;
+    private Boolean available;
     private Integer page = 0;
     private Integer pageSize = 20;
     private String sortBy="createdAt";
