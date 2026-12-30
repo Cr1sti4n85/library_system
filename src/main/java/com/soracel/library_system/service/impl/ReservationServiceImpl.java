@@ -110,6 +110,15 @@ public class ReservationServiceImpl implements ReservationService {
         return ReservationMapper.toDTO(newReservation);
     }
 
+    @Override
+    public ReservationDTO changeReservationStatus(Long reservationId, ReservationStatus status) {
+        return switch (status){
+            case FULFILLED -> fulfillReservation(reservationId);
+            case CANCELED -> cancelReservation(reservationId);
+            default -> throw new ReservationException("Valor incorrecto para el parámetro 'status'");
+        };
+    }
+
     @Transactional
     public ReservationDTO cancelReservation(Long reservationId) {
 
@@ -118,8 +127,7 @@ public class ReservationServiceImpl implements ReservationService {
 
         //verify user owns the reservation
         User user = userService.getCurrentUserEntity();
-        if(!reservation.getUser().getId().equals(user.getId())
-                && user.getRole() != UserRole.ADMIN){
+        if(!reservation.getUser().getId().equals(user.getId()) && user.getRole() != UserRole.ADMIN){
             throw new ForbiddenUserException("No tienes permiso para cancelar esta reservación.");
         }
 
@@ -127,15 +135,14 @@ public class ReservationServiceImpl implements ReservationService {
             throw new ReservationException("La reservación expiró, ya se canceló o ya obtuviste el préstamo asociado.");
         }
 
-        //get book to reorganize its reservation queue
-        Long bookId = reservation.getBook().getId();
-
         reservation.setStatus(ReservationStatus.CANCELED);
         reservation.setCancelledAt(LocalDateTime.now());
-
-        reorganizeReservationQueue(bookId);
-
+        reservation.setQueuePosition(null);
         Reservation  savedReservation = reservationRepository.save(reservation);
+
+        //get book to reorganize its reservation queue
+        Long bookId = reservation.getBook().getId();
+        reorganizeReservationQueue(bookId);
 
         return ReservationMapper.toDTO(savedReservation);
     }
