@@ -45,16 +45,12 @@ public class ReservationController {
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ReservationDTO> cancelReservation(@PathVariable Long id) {
-        ReservationDTO dto = reservationService.cancelReservation(id);
+    public ResponseEntity<ReservationDTO> updateStatus(
+            @RequestParam ReservationStatus status,
+            @PathVariable Long id) {
+        ReservationDTO dto = reservationService.changeReservationStatus(id, status);
         return ResponseEntity.status(HttpStatus.OK).body(dto);
     }
 
-
-    @PutMapping("/{id}/status")
-    public ResponseEntity<ReservationDTO> fulfillReservation(@PathVariable Long id) {
-        ReservationDTO dto = reservationService.fulfillReservation(id);
-        return ResponseEntity.status(HttpStatus.OK).body(dto);
-    }
 
 }

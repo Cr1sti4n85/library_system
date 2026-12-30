@@ -22,6 +22,7 @@ public class ReservationMapper {
                 .bookAuthor(reservation.getBook().getAuthor())
                 .bookIsbn(reservation.getBook().getIsbn())
                 .availableAt(reservation.getAvailableAt())
+                .availableUntil(reservation.getAvailableUntil())
                 .reservedAt(reservation.getReservedAt())
                 .fulfilledAt(reservation.getFulfilledAt())
                 .cancelledAt(reservation.getCancelledAt())

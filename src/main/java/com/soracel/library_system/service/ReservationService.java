@@ -31,4 +31,6 @@ public interface ReservationService {
     void updateFulfilledReservation(Long reservationId, Long userId, Long bookId);
 
     void checkFulfilledReservationsForBook(Book book, Long userId);
+
+    ReservationDTO changeReservationStatus(Long reservationId, ReservationStatus status);
 }
