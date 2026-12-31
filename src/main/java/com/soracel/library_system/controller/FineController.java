@@ -4,6 +4,7 @@ import com.soracel.library_system.domain.FineStatus;
 import com.soracel.library_system.domain.FineType;
 import com.soracel.library_system.model.Fine;
 import com.soracel.library_system.payload.dto.FineDTO;
+import com.soracel.library_system.payload.response.PageResponse;
 import com.soracel.library_system.payments.CheckoutSession;
 import com.soracel.library_system.service.FineService;
 import lombok.RequiredArgsConstructor;
@@ -27,10 +28,12 @@ public class FineController {
     }
 
     @GetMapping
-    public ResponseEntity<List<FineDTO>> getMyFines(@RequestParam(required = false) FineStatus status,
-                                                 @RequestParam(required = false)FineType type) {
+    public ResponseEntity<PageResponse<FineDTO>> getMyFines(@RequestParam(required = false) FineStatus status,
+                                                            @RequestParam(defaultValue = "0") int page,
+                                                            @RequestParam(defaultValue = "20") int size
+    ) {
 
-        List<FineDTO> dtoList = fineService.getUserFines(status, type);
-        return ResponseEntity.status(HttpStatus.OK).body(dtoList);
+        PageResponse<FineDTO> pageResponse = fineService.getUserFines(status, page, size);
+        return ResponseEntity.status(HttpStatus.OK).body(pageResponse);
     }
 }

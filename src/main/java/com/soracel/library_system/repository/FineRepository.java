@@ -31,4 +31,11 @@ public interface FineRepository extends JpaRepository<Fine, Long> {
     Optional<Fine> findByPaymentIntentId(String paymentIntentId);
 
     List<Fine> findByUserId(Long id);
+
+    @Query("""
+    SELECT f FROM Fine f
+    WHERE f.status = :status
+    ORDER BY f.createdAt DESC
+    """)
+    Page<Fine> findByUserId(Long id, FineStatus status, Pageable pageable);
 }
