@@ -40,14 +40,10 @@ public class SubscriptionMapper {
                 .build();
     }
 
-    public static Subscription toEntity(SubscriptionDTO dto, User foundUser, SubscriptionPlan plan) {
-        if  (dto == null) return null;
+    public static Subscription toEntity(User foundUser, SubscriptionPlan plan) {
+        if  (foundUser == null || plan == null) return null;
 
-        Subscription.SubscriptionBuilder builder = Subscription.builder()
-                .notes(dto.getNotes());
-
-        builder.user(foundUser);
-        builder.plan(plan);
+        Subscription.SubscriptionBuilder builder = Subscription.builder().user(foundUser).plan(plan);
 
         return builder.build();
     }
