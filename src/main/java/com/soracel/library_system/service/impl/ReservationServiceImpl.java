@@ -203,7 +203,7 @@ public class ReservationServiceImpl implements ReservationService {
         reservationRepository.save(reservation);
     }
 
-    @Transactional
+    @Transactional(noRollbackFor = ReservationException.class)
     public ReservationDTO fulfillReservation(Long reservationId) {
 
         Reservation reservation = reservationRepository.findById(reservationId)

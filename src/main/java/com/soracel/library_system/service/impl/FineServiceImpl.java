@@ -70,26 +70,18 @@ public class FineServiceImpl implements FineService {
     }
 
     @Override
-    public List<FineDTO> getUserFines(FineStatus fineStatus, FineType fineType) {
+    public PageResponse<FineDTO> getUserFines(FineStatus fineStatus, int page, int size) {
         User currentUser = userService.getCurrentUserEntity();
-        List<Fine> fines;
+        Pageable pageable = PaginationUtil.createPageable(page, size, "createdAt", "DESC");
+        Page<Fine> finePage;
 
-        if (fineStatus != null && fineType != null) {
-            fines = findByUserId(currentUser.getId()).stream()
-                    .filter(f -> f.getStatus().equals(fineStatus) && f.getFineType().equals(fineType))
-                    .toList();
-        } else if (fineStatus != null) {
-            fines = findByUserId(currentUser.getId()).stream()
-                    .filter(f -> f.getStatus().equals(fineStatus))
-                    .toList();
-        } else if (fineType != null) {
-            fines = findByUserId(currentUser.getId()).stream()
-                    .filter(f -> f.getFineType().equals(fineType))
-                    .toList();
+        if (fineStatus != null) {
+            finePage = findByUserId(currentUser.getId(), fineStatus, pageable);
         } else {
-            fines = findByUserId(currentUser.getId());
+            finePage = fineRepository.findAll(pageable);
         }
-        return fines.stream().map(FineMapper::toDTO).toList();
+        return PaginationUtil.convertToPageResponse(finePage, FineMapper::toDTO);
+
     }
 
     @Override
@@ -107,6 +99,11 @@ public class FineServiceImpl implements FineService {
     @Override
     public List<Fine> findByUserId(Long id) {
         return fineRepository.findByUserId(id);
+    }
+
+    @Override
+    public Page<Fine> findByUserId(Long id, FineStatus status, Pageable pageable) {
+        return fineRepository.findByUserId(id, status, pageable);
     }
 
     @Override
