@@ -3,6 +3,7 @@ package com.soracel.library_system.service;
 import com.soracel.library_system.domain.SubscriptionStatus;
 import com.soracel.library_system.model.Subscription;
 import com.soracel.library_system.payload.dto.SubscriptionDTO;
+import com.soracel.library_system.payload.request.SubscriptionRequest;
 import com.soracel.library_system.payments.CheckoutSession;
 import com.soracel.library_system.payments.PaymentResult;
 import com.soracel.library_system.payments.WebhookRequest;
@@ -12,9 +13,9 @@ import java.util.List;
 
 public interface SubscriptionService {
 
-    CheckoutSession subscribe(SubscriptionDTO subscriptionDTO);
+    CheckoutSession subscribe(SubscriptionRequest request);
 
-    SubscriptionDTO getUserLatestSubscription(Long userId);
+    SubscriptionDTO getUserLatestSubscription();
 
     SubscriptionDTO cancelSubscription(Long subscriptionId, String reason);
 

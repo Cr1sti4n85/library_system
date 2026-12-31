@@ -8,6 +8,8 @@ import com.soracel.library_system.model.Subscription;
 import com.soracel.library_system.model.SubscriptionPlan;
 import com.soracel.library_system.model.User;
 import com.soracel.library_system.payload.dto.SubscriptionDTO;
+import com.soracel.library_system.payload.dto.UserDTO;
+import com.soracel.library_system.payload.request.SubscriptionRequest;
 import com.soracel.library_system.payments.*;
 import com.soracel.library_system.repository.SubscriptionRepository;
 import com.soracel.library_system.service.SubscriptionPlanService;
@@ -16,6 +18,7 @@ import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -32,16 +35,16 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     private final PaymentGateway paymentGateway;
 
 
-    @Override
-    public CheckoutSession subscribe(SubscriptionDTO subscriptionDTO) {
+    @Transactional
+    public CheckoutSession subscribe(SubscriptionRequest request) {
 
         User currentUser = userService.getCurrentUserEntity();
         Subscription activeSub = subscriptionRepository
                                 .findByUserIdAndIsActive(currentUser.getId(), true)
                                 .orElse(null);
-        if (activeSub != null) throw new SubscriptionException("Ya tienes una cuenta activa");
+        if (activeSub != null) throw new SubscriptionException("Ya tienes una suscripción activa");
 
-        SubscriptionPlan plan = subscriptionPlanService.getSubscriptionPlanById(subscriptionDTO.getPlanId());
+        SubscriptionPlan plan = subscriptionPlanService.getSubscriptionPlanById(request.getPlanId());
 
         Optional<Subscription> existingSub = subscriptionRepository.findByUserIdAndPlanIdAndStatus(
                 currentUser.getId(),
@@ -50,8 +53,7 @@ public class SubscriptionServiceImpl implements SubscriptionService {
 
         existingSub.ifPresent(subscriptionRepository::delete);
 
-        Subscription subscription = SubscriptionMapper
-                .toEntity(subscriptionDTO, currentUser, plan);
+        Subscription subscription = SubscriptionMapper.toEntity(currentUser, plan);
 
         subscription.initializeSubscriptionFromPlan();
         Subscription newSub = subscriptionRepository.save(subscription);
@@ -64,9 +66,10 @@ public class SubscriptionServiceImpl implements SubscriptionService {
     }
 
     @Override
-    public SubscriptionDTO getUserLatestSubscription(Long userId) {
+    public SubscriptionDTO getUserLatestSubscription() {
+        UserDTO user = userService.getCurrentUser();
         Subscription subscription = subscriptionRepository
-                .findByUserId(userId)
+                .findByUserId(user.getId())
                 .orElseThrow(() -> new NotFoundException("El usuario actual no tiene subscripciones."));
         return SubscriptionMapper.toDTO(subscription);
     }

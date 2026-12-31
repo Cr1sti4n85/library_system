@@ -1,6 +1,7 @@
 package com.soracel.library_system.controller;
 
 import com.soracel.library_system.payload.dto.SubscriptionDTO;
+import com.soracel.library_system.payload.request.SubscriptionRequest;
 import com.soracel.library_system.payments.CheckoutSession;
 import com.soracel.library_system.payments.WebhookRequest;
 import com.soracel.library_system.service.SubscriptionService;
@@ -21,14 +22,14 @@ public class SubscriptionController {
     private final SubscriptionService subscriptionService;
 
     @PostMapping
-    public ResponseEntity<CheckoutSession> subscribe(@Valid @RequestBody SubscriptionDTO subscriptionDTO) {
-        CheckoutSession session =  subscriptionService.subscribe(subscriptionDTO);
+    public ResponseEntity<CheckoutSession> subscribe(@Valid @RequestBody SubscriptionRequest request) {
+        CheckoutSession session =  subscriptionService.subscribe(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(session);
     }
 
-    @GetMapping("/users/{userId}")
-    public ResponseEntity<SubscriptionDTO> getUsersLatestSubscription(@PathVariable Long userId) {
-        SubscriptionDTO dto = subscriptionService.getUserLatestSubscription(userId);
+    @GetMapping
+    public ResponseEntity<SubscriptionDTO> getUsersLatestSubscription() {
+        SubscriptionDTO dto = subscriptionService.getUserLatestSubscription();
         return ResponseEntity.status(HttpStatus.OK).body(dto);
     }
 

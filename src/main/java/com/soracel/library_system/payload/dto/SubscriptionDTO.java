@@ -38,7 +38,6 @@ public class SubscriptionDTO {
     private Boolean isActive;
     private Integer maxBooksAllowed;
     private Integer maxDaysPerBook;
-    private Boolean autoRenew;
     private LocalDateTime cancelledAt;
     private String cancellationReason;
     private String notes;
