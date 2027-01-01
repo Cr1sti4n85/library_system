@@ -4,6 +4,7 @@ import com.soracel.library_system.exception.NotFoundException;
 import com.soracel.library_system.mapper.UserMapper;
 import com.soracel.library_system.model.User;
 import com.soracel.library_system.payload.dto.UserDTO;
+import com.soracel.library_system.payload.request.UpdateProfileRequest;
 import com.soracel.library_system.repository.UserRepository;
 import com.soracel.library_system.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -56,6 +57,16 @@ public class UserServiceImpl implements UserService {
         return userRepository
                 .findByCustomerId(customerId)
                 .orElse(null);
+    }
+
+    @Override
+    public UserDTO updateProfile(UpdateProfileRequest request) {
+        User user = getCurrentUserEntity();
+        user.setEmail(request.getEmail());
+        user.setPhone(request.getPhone());
+        user.setFullName(request.getFullName());
+        user.setProfileImage(request.getProfileImage());
+        return  UserMapper.toDTO(userRepository.save(user));
     }
 
 
