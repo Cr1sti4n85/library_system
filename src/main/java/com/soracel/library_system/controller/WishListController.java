@@ -1,6 +1,5 @@
 package com.soracel.library_system.controller;
 
-import com.soracel.library_system.model.WishList;
 import com.soracel.library_system.payload.dto.WishListDTO;
 import com.soracel.library_system.payload.response.PageResponse;
 import com.soracel.library_system.service.WishListService;
@@ -33,7 +32,7 @@ public class WishListController {
     }
 
     @DeleteMapping("/{bookId}")
-    public ResponseEntity<WishListDTO> removeFromWishList(@PathVariable Long bookId) {
+    public ResponseEntity<Void> removeFromWishList(@PathVariable Long bookId) {
         wishListService.removeFromWishList(bookId);
         return ResponseEntity.noContent().build();
     }

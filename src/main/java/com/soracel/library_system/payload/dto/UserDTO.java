@@ -33,6 +33,7 @@ public class UserDTO {
     private UserRole role;
     private String username;
     private AuthProvider authProvider;
+    private String profileImage;
     private Boolean isActive;
     private LocalDateTime lastLogin;
 }
